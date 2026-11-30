@@ -196,6 +196,42 @@ offloaded on datacenter hardware without one (see KNOWN_COMPETITOR_VIOLATIONS).
 | ideogram4_t2i_1024_2gpu_tp | comfyui | mi355x | `default` | yes |  |  |  | `workflow=ideogram4_t2i.json compile=false` |
 | ideogram4_t2i_1024_2gpu_tp | comfyui | rtx4090 | `default` | yes |  |  |  | `workflow=ideogram4_t2i.json compile=false` |
 | ideogram4_t2i_1024_2gpu_tp | comfyui | rtx5090 | `default` | yes |  |  |  | `workflow=ideogram4_t2i.json compile=false` |
+| kandinsky6_pro_distill_t2v_5s | sglang | a3 | `cand-a3-tp4` |  |  |  | `--tp-size 4 --sp-degree 1` |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | b200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | b300 | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | gb200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | gb300 | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | h100 | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | h200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | mi300x | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | mi350x | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | mi355x | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | rtx4090 | `default` |  |  |  |  |  |
+| kandinsky6_pro_distill_t2v_5s | sglang | rtx5090 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | a3 | `cand-a3-tp4` |  |  |  | `--tp-size 4 --sp-degree 1` |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | b200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | b300 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | gb200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | gb300 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | h100 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | h200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | mi300x | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | mi350x | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | mi355x | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | rtx4090 | `default` |  |  |  |  |  |
+| kandinsky6_pro_sft_t2v_5s | sglang | rtx5090 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | a3 | `cand-a3-tp4` |  |  |  | `--tp-size 4 --sp-degree 1` |  |
+| kandinsky6_pro_t2v_5s | sglang | b200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | b300 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | gb200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | gb300 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | h100 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | h200 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | mi300x | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | mi350x | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | mi355x | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | rtx4090 | `default` |  |  |  |  |  |
+| kandinsky6_pro_t2v_5s | sglang | rtx5090 | `default` |  |  |  |  |  |
 | lingbot_video_moe_t2v | sglang | a3 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
 | lingbot_video_moe_t2v | sglang | b200 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
 | lingbot_video_moe_t2v | sglang | b300 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |

@@ -16,7 +16,22 @@
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "serve_args": "",
+      "command_profiles": {
+        "default": {
+          "description": "Non-a3 classes: single card, model defaults (scaffold).",
+          "serve_args": ""
+        },
+        "cand-a3-tp4": {
+          "description": "Ascend (a3) capacity profile: 4-card tensor parallel — 29B dual-stream bf16 (19B video + 5B audio + 5B cross-attention, ~62 GB weights) exceeded 2x64 GB cards in the 2026-11-30 round (cand-a3-tp2 OOMed).",
+          "num_gpus": 4,
+          "serve_args": "--tp-size 4 --sp-degree 1",
+          "hardware": [
+            "a3"
+          ],
+          "notes": "Measured bump (2026-11-30): cand-a3-tp2 OOMed on the 910C box — weights + video activations over 2x64 GB. TP-4 puts ~15 GB/card of weights and spreads the sequence shards. Plain --num-gpus alone selects sequence parallel (Ulysses), which does NOT shard weights. VALIDATION PENDING — if TP-4 measures clean, promote per repo convention."
+        }
+      }
     },
     "vllm-omni": {
       "status": "not_run",
@@ -38,5 +53,7 @@
       "status": "not_run",
       "reason": "not yet validated"
     }
-  }
+  },
+  "model_memory_gb": 62.0,
+  "model_memory_note": "29B dual-stream (19B video + 5B audio + 5B cross-attention) bf16 + encoder (published params; encoder est). Est. total ~62 GB resident weights; measured 2026-11-30: TP-2 OOMed on the 910C box -> 4 cards TP-4."
 }
