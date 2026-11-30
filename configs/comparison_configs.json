@@ -11326,7 +11326,7 @@
         {
             "id": "longcat_image_edit_turbo_1024",
             "model": "meituan-longcat/LongCat-Image-Edit-Turbo",
-            "task": "image-edit",
+            "task": "image-to-image",
             "label": "LongCat-Image-Edit-Turbo",
             "prompt": "A cinematic shot of a futuristic city at dusk, neon lights reflecting on wet streets",
             "width": 1024,
@@ -11335,7 +11335,7 @@
             "num_gpus": 1,
             "num_inference_steps": 30,
             "guidance_scale": 1.0,
-            "notes": "2026-11-26: supported in current sglang; scaffold runs on model defaults. VALIDATION PENDING.",
+            "notes": "2026-11-26: supported in current sglang; scaffold runs on model defaults. VALIDATION PENDING. 2026-11-30: task image-edit -> image-to-image to match sglang's registered I2I task type (harness routes both identically to /v1/images/edits).",
             "frameworks": {
                 "sglang": {
                     "serve_args": ""
@@ -11359,7 +11359,7 @@
         {
             "id": "longcat_image_edit_1024",
             "model": "meituan-longcat/LongCat-Image-Edit",
-            "task": "image-edit",
+            "task": "image-to-image",
             "label": "LongCat-Image-Edit",
             "prompt": "A cinematic shot of a futuristic city at dusk, neon lights reflecting on wet streets",
             "width": 1024,
@@ -11368,7 +11368,7 @@
             "num_gpus": 1,
             "num_inference_steps": 30,
             "guidance_scale": 1.0,
-            "notes": "2026-11-26: supported in current sglang; scaffold runs on model defaults. VALIDATION PENDING.",
+            "notes": "2026-11-26: supported in current sglang; scaffold runs on model defaults. VALIDATION PENDING. 2026-11-30: task image-edit -> image-to-image to match sglang's registered I2I task type (harness routes both identically to /v1/images/edits).",
             "frameworks": {
                 "sglang": {
                     "serve_args": ""
