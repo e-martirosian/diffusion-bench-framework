@@ -159,7 +159,8 @@ firered_image_edit_10_1024
 firered_image_edit_11_1024
 flux2_klein_9b_t2i_1024
 flux2_klein_base_9b_t2i_1024
-krea2_t2i_1024
+krea2_raw_t2i_1024
+krea2_turbo_t2i_1024
 longcat_image_t2i_1024
 longcat_image_edit_turbo_1024
 longcat_image_edit_1024

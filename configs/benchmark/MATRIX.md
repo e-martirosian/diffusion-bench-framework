@@ -90,7 +90,8 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | ming_image_design_layer_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | flux2_klein_9b_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | flux2_klein_base_9b_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
-| krea2_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
+| krea2_raw_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
+| krea2_turbo_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | longcat_image_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | longcat_image_edit_turbo_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
 | longcat_image_edit_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
