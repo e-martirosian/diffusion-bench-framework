@@ -1,6 +1,6 @@
 {
   "id": "cosmos3_super_t2i_720p",
-  "model": "nvidia/Cosmos3-Super-Text2Image",
+  "model": "nv-community/Cosmos3-Super-Text2Image",
   "task": "text-to-image",
   "label": "Cosmos3-Super-Text2Image T2I 720p",
   "prompt": "A warehouse robot folds a blue cloth on a clean workbench.",

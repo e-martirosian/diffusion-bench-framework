@@ -1,6 +1,6 @@
 {
   "id": "cosmos3_super_t2v_720p",
-  "model": "nvidia/Cosmos3-Super",
+  "model": "nv-community/Cosmos3-Super",
   "task": "text-to-video",
   "label": "Cosmos3-Super T2V 720p",
   "prompt": "A small warehouse robot moves a blue box across a clean floor.",

@@ -1,6 +1,6 @@
 {
   "id": "cosmos3_nano_t2i_720p",
-  "model": "nvidia/Cosmos3-Nano",
+  "model": "nv-community/Cosmos3-Nano",
   "task": "text-to-image",
   "label": "Cosmos3-Nano T2I 720p",
   "prompt": "A warehouse robot folds a blue cloth on a clean workbench.",

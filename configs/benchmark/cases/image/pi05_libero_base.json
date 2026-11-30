@@ -10,6 +10,7 @@
   "num_gpus": 1,
   "num_inference_steps": 1,
   "guidance_scale": 1.0,
+  "_note": "GATED DEPENDENCY: the pi05 serving path pulls the Gemma-licensed google/paligemma component (processor/tokenizer), which HF only serves after accepting Google's Gemma license — the download fails with an auth/license error until the box has access. Unblock paths: accept the Gemma license under the account whose token the box uses and log in (HF_TOKEN / huggingface-cli login), or manually place the snapshot into the local model dir from the model_paths.json entry. This is an access problem, not a format problem. Until unblocked, exclude this case from run groups or expect a download failure.",
   "notes": "2026-11-26: user-confirmed supported in current sglang (action API). The Pi0.5 support-table row's libero checkpoint; the pi05_base stub (lerobot/pi05_base) stays for the base checkpoint. Params mirror pi05_base. VALIDATION PENDING.",
   "frameworks": {
     "sglang": {

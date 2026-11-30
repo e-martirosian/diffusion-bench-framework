@@ -1,6 +1,6 @@
 {
   "id": "cosmos3_nano_i2v_720p_189f",
-  "model": "nvidia/Cosmos3-Nano",
+  "model": "nv-community/Cosmos3-Nano",
   "task": "image-to-video",
   "label": "Cosmos3-Nano I2V 720p",
   "prompt": "A dashcam car drives along a coastal mountain road and brakes as rocks fall ahead.",
