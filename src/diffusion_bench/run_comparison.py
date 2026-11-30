@@ -682,11 +682,13 @@ def _local_model_override(model_ref: str) -> str | None:
         return None
     ref = model_ref[len(HF_URI_PREFIX):] if model_ref.startswith(HF_URI_PREFIX) else model_ref
     if ref in table:
-        return table[ref]
+        local = table[ref]
+        return _HF_FALLBACK_PATHS.get(local, local)
     if "/" in ref:
         org_repo = "/".join(ref.split("/")[:2])
         if org_repo in table:
-            return table[org_repo]
+            local = table[org_repo]
+            return _HF_FALLBACK_PATHS.get(local, local)
     return None
 
 
@@ -788,14 +790,48 @@ def _modelscope_default_cache_path(org_name: str) -> str:
 # is process-local by design: no on-disk state.
 _RUN_DOWNLOADED_MODELS: set[str] = set()
 
+# model_path -> HF snapshot dir: when the modelscope download fails and the HF
+# fallback fires, the model's path is REPOINTED to the HF cache location for
+# the rest of the run (the mapped path never gets bytes).
+_HF_FALLBACK_PATHS: dict = {}
+
+
+def _hf_snapshot_download(repo_id: str) -> str:
+    """The HF fallback download: same repo id, into the HF cache. The returned
+    snapshot dir becomes the model's path for the rest of the run (see
+    `_HF_FALLBACK_PATHS`). huggingface_hub reads HF_TOKEN and HF_ENDPOINT from
+    the environment, so gated repos and mirror-only boxes work the same way the
+    reference-image fetch does."""
+    from huggingface_hub import snapshot_download
+
+    print(f"  Falling back to Hugging Face: snapshot_download {repo_id}")
+    return snapshot_download(repo_id=repo_id)
+
+
+def _hf_repo_dir_if_any(path: str) -> str:
+    """For an HF-cache snapshot path, the `models--org--name` repo dir that
+    holds the real blobs -- removing the snapshot alone would strand them.
+    Non-HF-cache paths pass through unchanged."""
+    for parent in Path(path).parents:
+        if parent.name.startswith("models--"):
+            return str(parent)
+    return path
+
 
 def _ensure_model_local(model_path: str) -> bool:
-    """Download a missing local model via ModelScope. Returns True if downloaded.
+    """Download a missing local model via ModelScope, falling back to a
+    Hugging Face download (same repo id) when that fails. Returns True if
+    downloaded.
 
-    Callers remove the path afterwards. No-op for non-local refs (``hf://``) and
-    for models already on disk.
+    A successful HF retry lands in the HF cache and REPOINTS this model's path
+    there (`_HF_FALLBACK_PATHS`) -- the mapped path itself never gets bytes.
+    Callers remove the path afterwards. No-op for non-local refs (``hf://``),
+    for models already on disk, and for models already repointed to a live HF
+    snapshot.
     """
     if not model_path or model_path.startswith(("hf://", "http://", "https://")):
+        return False
+    if model_path in _HF_FALLBACK_PATHS and os.path.isdir(_HF_FALLBACK_PATHS[model_path]):
         return False
     if os.path.isdir(model_path):
         return False
@@ -811,7 +847,7 @@ def _ensure_model_local(model_path: str) -> bool:
             raise RuntimeError(f"modelscope download {org_name} failed (exit {ret.returncode})")
         if not os.path.isdir(model_path):
             raise RuntimeError(f"modelscope download {org_name} did not populate {model_path}")
-    except Exception:
+    except Exception as ms_exc:
         # Don't leave a partial download on a disk-constrained box. When the
         # mapping does not point at the default layout, the cache-root copy is
         # where the bytes actually are -- removing only model_path there is why
@@ -819,14 +855,25 @@ def _ensure_model_local(model_path: str) -> bool:
         for path in (model_path, cache_path):
             if path not in existed:
                 _remove_model_dir(path)
-        raise
+        # ModelScope failed (auth gate, missing mirror, flaky CDN): retry the
+        # same repo id on Hugging Face; the returned snapshot dir REPOINTS the
+        # model path for the rest of the run.
+        print(f"  Falling back to Hugging Face: snapshot_download {org_name}")
+        try:
+            snapshot = _hf_snapshot_download(org_name)
+        except Exception as hf_exc:
+            raise RuntimeError(
+                f"model downloads failed for {org_name}: "
+                f"modelscope ({ms_exc}); Hugging Face ({hf_exc})"
+            ) from hf_exc
+        _HF_FALLBACK_PATHS[model_path] = snapshot
     _RUN_DOWNLOADED_MODELS.add(model_path)
     return True
 
 
 def _remove_downloaded_model(model_path: str) -> None:
     print(f"  Removing downloaded model {model_path}")
-    _remove_model_dir(model_path)
+    _remove_model_dir(_hf_repo_dir_if_any(model_path))
 
 
 def _build_generic_http_cmd(case: dict, fw_cfg: dict, port: int) -> list[str]:
@@ -3623,6 +3670,13 @@ def run_case_framework(
         if framework == "comfyui":
             _prepare_comfyui_workspace(case, fw_cfg)
         downloaded_model = _ensure_model_local(model_path)
+        if _HF_FALLBACK_PATHS.get(model_path):
+            # The HF fallback stores the bytes in the HF cache; the command was
+            # built against the mapped model path -- rebuild it so the server
+            # loads from the snapshot dir the path was repointed to.
+            cmd = build_server_cmd(framework, case, fw_cfg, port)
+            case["_server_command"] = shlex.join(cmd)
+            print(f"  Command: {shlex.join(cmd)}")
         proc = subprocess.Popen(
             cmd,
             stdout=subprocess.PIPE,
@@ -3729,8 +3783,9 @@ def run_case_framework(
         if proc:
             kill_server(proc)
         if model_path in _RUN_DOWNLOADED_MODELS and not keep_model:
-            _remove_downloaded_model(model_path)
+            _remove_downloaded_model(_HF_FALLBACK_PATHS.get(model_path, model_path))
             _RUN_DOWNLOADED_MODELS.discard(model_path)
+            _HF_FALLBACK_PATHS.pop(model_path, None)
         if log_thread:
             log_thread.join(timeout=5)
         log_fh.close()
