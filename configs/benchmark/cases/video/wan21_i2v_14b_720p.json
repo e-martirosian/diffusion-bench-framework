@@ -1,5 +1,6 @@
 {
   "id": "wan21_i2v_14b_720p",
+  "note": "looks like a timeout",
   "model": "Wan-AI/Wan2.1-I2V-14B-720P-Diffusers",
   "task": "image-to-video",
   "label": "Wan2.1-I2V-14B-720P-Diffusers",

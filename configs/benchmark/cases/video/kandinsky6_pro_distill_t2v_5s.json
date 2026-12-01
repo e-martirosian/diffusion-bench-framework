@@ -1,5 +1,6 @@
 {
   "id": "kandinsky6_pro_distill_t2v_5s",
+  "note": "runtime error?",
   "model": "kandinskylab/Kandinsky-6.0-Pro-distill-5s-Diffusers",
   "task": "text-to-video",
   "label": "Kandinsky-6.0-Pro-distill-5s-Diffusers",

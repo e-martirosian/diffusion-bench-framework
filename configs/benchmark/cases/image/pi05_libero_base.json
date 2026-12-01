@@ -1,5 +1,6 @@
 {
   "id": "pi05_libero_base",
+  "note": "needs approval to download",
   "model": "lerobot/pi05_libero_base",
   "task": "action",
   "label": "pi05_libero_base",

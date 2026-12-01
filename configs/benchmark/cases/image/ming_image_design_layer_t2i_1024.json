@@ -1,5 +1,6 @@
 {
   "id": "ming_image_design_layer_t2i_1024",
+  "note": "check the error — looks like a bug (NPU)",
   "model": "inclusionAI/Ming-Image-0.1-Design-Layer",
   "task": "text-to-image",
   "label": "Ming-Image-0.1-Design-Layer",

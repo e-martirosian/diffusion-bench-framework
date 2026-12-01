@@ -1,5 +1,6 @@
 {
   "id": "sd3_medium_t2i_1024",
+  "note": "needs approval to download",
   "model": "stabilityai/stable-diffusion-3-medium",
   "task": "text-to-image",
   "label": "Stable Diffusion 3 medium",

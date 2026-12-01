@@ -10690,6 +10690,7 @@
         },
         {
             "id": "kandinsky6_pro_distill_t2v_5s",
+            "note": "runtime error?",
             "model": "kandinskylab/Kandinsky-6.0-Pro-distill-5s-Diffusers",
             "task": "text-to-video",
             "label": "Kandinsky-6.0-Pro-distill-5s-Diffusers",
@@ -10742,6 +10743,7 @@
         },
         {
             "id": "kandinsky6_pro_sft_t2v_5s",
+            "note": "can't download — HF Error: Access denied, this repository requires approval; HF official redirect to just kandinskylab/Kandinsky-6.0-Pro-5s-Diffusers",
             "model": "kandinskylab/Kandinsky-6.0-Pro-sft-5s-Diffusers",
             "task": "text-to-video",
             "label": "Kandinsky-6.0-Pro-sft-5s-Diffusers",
@@ -10794,6 +10796,7 @@
         },
         {
             "id": "sana_video_2b_t2v_480p",
+            "note": "internal error: shapes error in generation — looks like a bug",
             "model": "Efficient-Large-Model/SANA-Video_2B_480p_diffusers",
             "task": "text-to-video",
             "label": "SANA-Video 2B 480p",
@@ -10829,6 +10832,7 @@
         },
         {
             "id": "sana_video_20_5b_t2v_720p",
+            "note": "internal error: height and width must be divisible by 32 at generation stage; Tensor self not implemented for DT_COMPLEX128 — looks like a bug",
             "model": "Efficient-Large-Model/SANA-Video_2.0_5B_720p",
             "task": "text-to-video",
             "label": "SANA-Video 2.0 5B 720p",
@@ -10864,6 +10868,7 @@
         },
         {
             "id": "wan21_i2v_14b_720p",
+            "note": "looks like a timeout",
             "model": "Wan-AI/Wan2.1-I2V-14B-720P-Diffusers",
             "task": "image-to-video",
             "label": "Wan2.1-I2V-14B-720P-Diffusers",
@@ -11061,6 +11066,7 @@
         },
         {
             "id": "ming_image_design_t2i_1024",
+            "note": "check the error — looks like a bug (NPU)",
             "model": "inclusionAI/Ming-Image-0.1-Design",
             "task": "text-to-image",
             "label": "Ming-Image-0.1-Design",
@@ -11094,6 +11100,7 @@
         },
         {
             "id": "ming_image_design_layer_t2i_1024",
+            "note": "check the error — looks like a bug (NPU)",
             "model": "inclusionAI/Ming-Image-0.1-Design-Layer",
             "task": "text-to-image",
             "label": "Ming-Image-0.1-Design-Layer",
@@ -11292,6 +11299,7 @@
         },
         {
             "id": "longcat_image_edit_turbo_1024",
+            "note": "API problem — check the error, looks like a bug",
             "model": "meituan-longcat/LongCat-Image-Edit-Turbo",
             "task": "image-to-image",
             "label": "LongCat-Image-Edit-Turbo",
@@ -11325,6 +11333,7 @@
         },
         {
             "id": "longcat_image_edit_1024",
+            "note": "API problem — check the error, looks like a bug",
             "model": "meituan-longcat/LongCat-Image-Edit",
             "task": "image-to-image",
             "label": "LongCat-Image-Edit",
@@ -11622,6 +11631,7 @@
         },
         {
             "id": "sd3_medium_t2i_1024",
+            "note": "needs approval to download",
             "model": "stabilityai/stable-diffusion-3-medium",
             "task": "text-to-image",
             "label": "Stable Diffusion 3 medium",
@@ -11754,6 +11764,7 @@
         },
         {
             "id": "qwen_image_nvfp4_t2i_1024",
+            "note": "can we run it at all?",
             "model": "nvidia/Qwen-Image-NVFP4",
             "task": "text-to-image",
             "label": "Qwen-Image NVFP4",
@@ -12249,6 +12260,7 @@
         },
         {
             "id": "pi05_libero_base",
+            "note": "needs approval to download",
             "model": "lerobot/pi05_libero_base",
             "task": "action",
             "label": "pi05_libero_base",

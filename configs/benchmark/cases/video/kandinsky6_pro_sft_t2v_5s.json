@@ -1,5 +1,6 @@
 {
   "id": "kandinsky6_pro_sft_t2v_5s",
+  "note": "can't download — HF Error: Access denied, this repository requires approval; HF official redirect to just kandinskylab/Kandinsky-6.0-Pro-5s-Diffusers",
   "model": "kandinskylab/Kandinsky-6.0-Pro-sft-5s-Diffusers",
   "task": "text-to-video",
   "label": "Kandinsky-6.0-Pro-sft-5s-Diffusers",

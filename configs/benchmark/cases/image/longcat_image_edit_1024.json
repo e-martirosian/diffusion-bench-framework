@@ -1,5 +1,6 @@
 {
   "id": "longcat_image_edit_1024",
+  "note": "API problem — check the error, looks like a bug",
   "model": "meituan-longcat/LongCat-Image-Edit",
   "task": "image-to-image",
   "label": "LongCat-Image-Edit",

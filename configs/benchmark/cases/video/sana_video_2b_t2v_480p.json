@@ -1,5 +1,6 @@
 {
   "id": "sana_video_2b_t2v_480p",
+  "note": "internal error: shapes error in generation — looks like a bug",
   "model": "Efficient-Large-Model/SANA-Video_2B_480p_diffusers",
   "task": "text-to-video",
   "label": "SANA-Video 2B 480p",

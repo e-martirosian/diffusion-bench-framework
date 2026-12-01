@@ -1,5 +1,6 @@
 {
   "id": "sana_video_20_5b_t2v_720p",
+  "note": "internal error: height and width must be divisible by 32 at generation stage; Tensor self not implemented for DT_COMPLEX128 — looks like a bug",
   "model": "Efficient-Large-Model/SANA-Video_2.0_5B_720p",
   "task": "text-to-video",
   "label": "SANA-Video 2.0 5B 720p",

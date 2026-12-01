@@ -128,6 +128,7 @@ def _case_catalog(config: dict) -> list[dict]:
                 "num_frames": case.get("num_frames"),
                 "fps": case.get("fps"),
                 "num_gpus": case.get("num_gpus"),
+                "note": case.get("note"),
                 "sglang_status": (
                     "supported"
                     if "sglang" in (case.get("frameworks") or {})
@@ -210,6 +211,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
             risk_map[cid] = _assess_risk(cid, current_cases, history, other_frameworks)
 
     hw_label = _hw_label(merged)
+    notes = {str(c["id"]): c.get("note") or "" for c in catalog}
     header = "| Organization | Model | Task |"
     sep = "|--------------|-------|------|"
     for fw in all_frameworks:
@@ -221,8 +223,8 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
     for ofw in other_frameworks:
         header += f" vs {ofw} |"
         sep += "---------|"
-    header += " Supported |"
-    sep += "-----------|"
+    header += " Supported | Note |"
+    sep += "-----------|------|"
     lines.append(header)
     lines.append(sep)
 
@@ -267,7 +269,9 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
                 row += f" {_fmt_latency(lat)}{mark} |"
         for ofw in other_frameworks:
             row += f" {_fmt_speedup(sg_lat, case_fws.get(ofw))} |"
-        row += f" {supported} |"
+        note = notes.get(cid, "")
+        note_cell = _md_cell(note) if note else ""
+        row += f" {supported} | {note_cell} |"
         lines.append(row)
         for fw in all_frameworks:
             samples = dispersed.get((cid, fw))
