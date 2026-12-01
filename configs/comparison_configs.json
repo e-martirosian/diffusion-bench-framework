@@ -9346,15 +9346,18 @@
         {
             "id": "joyai_echo_1024",
             "model": "jd-opensource/JoyAI-Echo",
-            "task": "image-edit",
+            "task": "text-to-video",
             "label": "JoyAI-Echo",
             "prompt": "A cinematic shot of a futuristic city at dusk, neon lights reflecting on wet streets",
-            "width": 1024,
-            "height": 1024,
+            "width": 832,
+            "height": 480,
             "seed": 42,
             "num_gpus": 1,
-            "num_inference_steps": 30,
+            "num_inference_steps": 8,
             "guidance_scale": 1.0,
+            "num_frames": 121,
+            "fps": 25,
+            "notes": "2026-12-02: JoyAI-Echo is an 8-step LTX-2 audio-video (T2V) model, not image-edit; sglang registers it as T2V. Corrected task image-edit -> text-to-video, resolution 1024x1024 -> 832x480, steps 30 -> 8, and added num_frames/fps per the sglang JoyEcho cookbook.",
             "frameworks": {
                 "sglang": {
                     "serve_args": ""
@@ -10493,11 +10496,11 @@
                     "guardrails": false
                 }
             },
-            "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Params mirror cosmos3_nano_t2i_720p; the nano case serves Cosmos3 multi-GPU (cfg-parallel 2) — add tuned command_profiles after the first single-card run. VALIDATION PENDING.",
+            "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Params mirror cosmos3_nano_t2i_720p; served 4-GPU with tensor parallel 4 (--tp-size 4). Add tuned command_profiles after the first run. VALIDATION PENDING.",
             "frameworks": {
                 "sglang": {
                     "num_gpus": 4,
-                    "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --cfg-parallel-size 2 --tp-size 2",
+                    "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --tp-size 4",
                     "extra_env": {
                         "SGLANG_DISABLE_COSMOS3_GUARDRAILS": "1"
                     }
@@ -10628,7 +10631,7 @@
             "num_frames": 189,
             "fps": 24,
             "seed": 123,
-            "num_gpus": 1,
+            "num_gpus": 4,
             "num_inference_steps": 35,
             "guidance_scale": 6.0,
             "request_extra": {
@@ -10643,7 +10646,8 @@
             "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Edge is the small fast Cosmos3; the T2V task split follows the Super/Nano family — split into T2I/I2V cases once the Edge repo's task variants are confirmed. VALIDATION PENDING.",
             "frameworks": {
                 "sglang": {
-                    "serve_args": ""
+                    "num_gpus": 4,
+                    "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --tp-size 4"
                 }
             },
             "report_framework_statuses": {

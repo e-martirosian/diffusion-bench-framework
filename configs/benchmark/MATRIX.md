@@ -36,7 +36,7 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | hunyuan_image_30_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | hunyuan_image_30_instruct_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | joyai_image_edit_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
-| joyai_echo_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
+| joyai_echo_1024 | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | llada_image_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | hidream_o1_image_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | anima_base_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
