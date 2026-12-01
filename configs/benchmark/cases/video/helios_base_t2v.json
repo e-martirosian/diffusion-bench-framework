@@ -15,7 +15,8 @@
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "num_gpus": 4,
+      "serve_args": "--tp-size 4 --sp-degree 1"
     },
     "vllm-omni": {
       "status": "not_run",

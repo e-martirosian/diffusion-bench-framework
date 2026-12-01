@@ -9697,7 +9697,8 @@
             "fps": 24,
             "frameworks": {
                 "sglang": {
-                    "serve_args": ""
+                    "num_gpus": 4,
+                    "serve_args": "--tp-size 4 --sp-degree 1"
                 }
             },
             "report_framework_statuses": {
