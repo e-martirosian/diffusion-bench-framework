@@ -27,7 +27,7 @@
     "sglang": {
       "status": "supported",
       "num_gpus": 4,
-      "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --cfg-parallel-size 2 --ulysses-degree 2",
+      "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --tp-size 4",
       "extra_env": {
         "SGLANG_DISABLE_COSMOS3_GUARDRAILS": "1"
       }

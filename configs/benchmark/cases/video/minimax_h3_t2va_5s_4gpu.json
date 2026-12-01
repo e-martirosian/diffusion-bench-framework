@@ -77,15 +77,27 @@
           "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics."
         },
         "cand-a3-tp4": {
-          "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4 (Ulysses disabled on NPU), encoder-parallel auto, resident (speed), eager.",
-          "sglang_ref": "origin/main",
+          "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
+          "sglang_ref": "current-main",
           "num_gpus": 4,
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --sp-degree 1 --encoder-parallel auto --performance-mode speed --enable-torch-compile false",
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --sp-degree 1 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
           "hardware": [
             "a3"
           ],
-          "policy_exception": "Same correctness exception as the default profile (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so it is excluded regardless of hardware.",
-          "notes": "Draft for the Ascend rounds (2026-11-26): Ulysses disabled on NPU -- the Ulysses-4 shape did not leave enough memory on the 64 GB cards -- so the four ranks run tensor-parallel 4 with sp-degree pinned to 1 (leaving the degrees unpinned would let sglang auto-select kv-gather sequence parallel again), mirroring the t2va case's cand-a3-tp2 scaled to four cards. --encoder-parallel auto kept from the default. VALIDATION PENDING -- a3 selects this profile (default matches no hardware); TP-4 on torch_npu is unproven and the crash log guides the next knob."
+          "extra_env": {
+            "SGLANG_CACHE_DIT_ENABLED": "true",
+            "SGLANG_CACHE_DIT_FN": "2",
+            "SGLANG_CACHE_DIT_BN": "1",
+            "SGLANG_CACHE_DIT_WARMUP": "4",
+            "SGLANG_CACHE_DIT_RDT": "0.4",
+            "SGLANG_CACHE_DIT_MC": "4",
+            "SGLANG_CACHE_DIT_TAYLORSEER": "true",
+            "SGLANG_CACHE_DIT_TS_ORDER": "2",
+            "HCCL_BUFFSIZE": "256",
+            "SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB": "64"
+          },
+          "policy_exception": "Capacity exception, not a tuning choice: a 910C card has 64 GB HBM and the resident four-card default assumes ~183 GB B200-class cards (62 GB DiT + 48 GB Qwen3-VL-32B encoder + VAEs do not fit resident on 64 GB cards); TP-4 shards the DiT weights and only the Qwen3-VL encoder streams from host, the DiT stays resident per rank (--dit-cpu-offload false). Derived 2026-11 from the validated sglang NPU serving config (DiffusionServerArgs minimax_h3_t2va_2npu), scaled to four cards. Same compile exception as every profile in this case (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so --enable-torch-compile stays false.",
+          "notes": "Draft for the Ascend rounds (2026-11-26): derived from the validated sglang NPU serving config (DiffusionServerArgs minimax_h3_t2va_2npu), scaled from the t2va case's cand-a3-tp2 to four cards. num_gpus 4 + tp-size 4 shards the ~62 GB DiT (~15.5 GB/card); sp-degree pinned to 1 -- the four ranks are used for tensor parallel, no sequence parallelism; laser_attn is the Ascend attention backend; the 48 GB Qwen3-VL-32B text encoder streams via layerwise-offload. Cache-DiT TaylorSeer (FN 2, BN 1, warmup 4, RDT 0.4, MC 4, order 2), HCCL_BUFFSIZE=256 and SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB=64 (host memory the offload path may budget) come from the same config. VALIDATION PENDING -- a3 selects this profile (default matches no hardware); the Ulysses-4 default is the B200-class resident recipe and does not fit 64 GB cards."
         },
         "mi355x-4gpu": {
           "description": "AMD Instinct, Ulysses-4 resident with AITER attention (the cookbook's AMD backend policy).",

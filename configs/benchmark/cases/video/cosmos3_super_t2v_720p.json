@@ -22,12 +22,12 @@
       "guardrails": false
     }
   },
-  "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Params mirror cosmos3_nano_t2v_720p_189f (189f @ 24fps, 720p); the nano case serves Cosmos3 4-GPU (cfg-parallel 2 + ulysses 2) — add tuned command_profiles after the first single-card run, and expect the a3 constraints recorded for the nano cases. VALIDATION PENDING.",
+  "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Params mirror cosmos3_nano_t2v_720p_189f (189f @ 24fps, 720p); served 4-GPU with tensor parallel 4 (--tp-size 4) in place of the nano case's cfg-parallel 2 + ulysses 2. Add tuned command_profiles after the first run, and expect the a3 constraints recorded for the nano cases. VALIDATION PENDING.",
   "frameworks": {
     "sglang": {
       "status": "supported",
       "num_gpus": 4,
-      "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --cfg-parallel-size 2 --ulysses-degree 2",
+      "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --tp-size 4",
       "extra_env": {
         "SGLANG_DISABLE_COSMOS3_GUARDRAILS": "1"
       }

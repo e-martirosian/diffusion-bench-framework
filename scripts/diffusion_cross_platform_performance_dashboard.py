@@ -76,13 +76,32 @@ def _duration(entry: dict) -> str:
     return f"{round(frames / fps)}s"
 
 
-def _task_label(entry: dict) -> str:
+def _is_reference_case(case: dict) -> bool:
+    """True when any framework's request task conditions on a reference image.
+
+    MiniMax-H3 declares its Ref2V+A cell as top-level ``text-to-video`` (the
+    same as T2V+A), so task/resolution/duration/gpus all match and the two rows
+    collapse to one ``T2V 768p 5s x2``. The request-level task (``ref2va`` /
+    ``ref2av``) is the field that tells them apart.
+    """
+    for fw_cfg in (case.get("framework_request_extra") or {}).values():
+        if isinstance(fw_cfg, dict) and str(fw_cfg.get("task") or "").startswith("ref"):
+            return True
+    return False
+
+
+def _task_label(entry: dict, ref: bool = False) -> str:
     """Task abbreviation plus the params that tell same-model variants apart.
 
     e.g. "T2V 480p 5s x2" for a 864x480, 124-frame/24fps, 2-GPU cell, so rows
-    under one model stop reading as identical "T2V".
+    under one model stop reading as identical "T2V". ``ref`` swaps the prefix to
+    "Ref2V" for reference-image-conditioned video (MiniMax-H3 Ref2V+A), which
+    otherwise renders identically to T2V+A.
     """
-    parts = [_task_abbrev(entry.get("task"))]
+    if ref:
+        parts = ["Ref2V"]
+    else:
+        parts = [_task_abbrev(entry.get("task"))]
     res = _resolution(entry)
     if res:
         parts.append(res)
@@ -128,6 +147,7 @@ def _case_catalog(config: dict) -> list[dict]:
                 "num_frames": case.get("num_frames"),
                 "fps": case.get("fps"),
                 "num_gpus": case.get("num_gpus"),
+                "ref": _is_reference_case(case),
                 "note": case.get("note"),
                 "sglang_status": (
                     "supported"
@@ -164,6 +184,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
     # of this dashboard (merged.json itself is left intact so publishing can
     # still revive retired cases via configs/benchmark/retired_cases.json).
     catalog_ids = {str(c["id"]) for c in catalog}
+    ref_by_id = {str(c["id"]): bool(c.get("ref")) for c in catalog}
     merged = {
         **merged,
         "results": [
@@ -256,7 +277,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
         prev_org = org
         prev_model = model_name
         supported = "✅" if sg_lat is not None else "❌"
-        row = f"| {org_cell} | {model_cell} | {_task_label(r)} |"
+        row = f"| {org_cell} | {model_cell} | {_task_label(r, ref=ref_by_id.get(str(cid), False))} |"
         lats = {fw: case_fws.get(fw) for fw in all_frameworks}
         valid_lats = [v for v in lats.values() if v is not None]
         min_lat = min(valid_lats) if valid_lats else None
@@ -330,7 +351,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
                     cell = _md_cell(f"{status}: {note}" if note else status)
                 lines.append(
                     f"| {str(c.get('model')).split('/')[-1]} "
-                    f"| {_task_label(c)} | {cell} |"
+                    f"| {_task_label(c, ref=bool(c.get('ref')))} | {cell} |"
                 )
                 untested_notes.append(
                     f"{c.get('model')}: sglang {status}, not tested in this run"
