@@ -9847,6 +9847,11 @@
             "guidance_scale": 1.0,
             "num_frames": 121,
             "fps": 24,
+            "framework_request_extra": {
+                "sglang": {
+                    "task": "t2va"
+                }
+            },
             "frameworks": {
                 "sglang": {
                     "serve_args": ""

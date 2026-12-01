@@ -4,13 +4,13 @@
   "task": "text-to-video",
   "label": "lingbot-video-moe-30b-a3b",
   "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
-  "width": 1280,
-  "height": 720,
+  "width": 960,
+  "height": 544,
   "seed": 42,
   "num_gpus": 4,
   "num_inference_steps": 30,
   "guidance_scale": 1.0,
-  "num_frames": 121,
+  "num_frames": 49,
   "fps": 24,
   "frameworks": {
     "sglang": {
