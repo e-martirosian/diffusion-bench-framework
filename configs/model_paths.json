@@ -55,7 +55,7 @@
   "black-forest-labs/FLUX.2-klein-9B": "/root/.cache/modelscope/hub/models/black-forest-labs/FLUX.2-klein-9B",
   "black-forest-labs/FLUX.2-klein-base-9B": "/root/.cache/modelscope/hub/models/black-forest-labs/FLUX.2-klein-base-9B",
   "black-forest-labs/flux-3-action-droid": "/root/.cache/modelscope/hub/models/black-forest-labs/flux-3-action-droid",
-  "black-forest-labs/flux-3-image-klein": "/root/.cache/modelscope/hub/models/black-forest-labs/flux-3-image-klein",
+  "black-forest-labs/flux-3-image-klein": "/root/.cache/huggingface/hub/models--black-forest-labs--flux-3-image-klein/snapshots/3b767ff9b5261d71645e2ec49d87d298d955238d/",
   "circlestone-labs/Anima-Base-v1.0-Diffusers": "/root/.cache/modelscope/hub/models/circlestone-labs/Anima-Base-v1.0-Diffusers",
   "fal/ideogram-v4-fast": "/root/.cache/modelscope/hub/models/fal/ideogram-v4-fast",
   "fal/ideogram-v4-instant": "/root/.cache/modelscope/hub/models/fal/ideogram-v4-instant",
