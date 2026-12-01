@@ -1,0 +1,40 @@
+{
+  "id": "krea2_raw_t2i_1024",
+  "model": "krea/Krea-2-Raw",
+  "task": "text-to-image",
+  "label": "Krea-2-Raw",
+  "prompt": "A cinematic shot of a futuristic city at dusk, neon lights reflecting on wet streets",
+  "width": 1024,
+  "height": 1024,
+  "seed": 42,
+  "num_gpus": 1,
+  "num_inference_steps": 52,
+  "guidance_scale": 3.5,
+  "notes": "2026-11-30: sibling of krea2_turbo_t2i_1024 covering the Raw checkpoint (not in the original support table; added per user request). Official card/diffusers/sglang-cookbook inference params: 52 steps, guidance 3.5, native ~1K. Krea marks Raw 'not recommended for inference use' (finetune base) -- this cell benchmarks the un-distilled 52-step path (~6.5x Turbo's steps). Downloads resolve from the ungated ModelScope mirror; the HF fallback hits the Krea 2 Community License gate (gated: auto) unless the box's token has accepted it. sglang supported, scaffold VALIDATION PENDING.",
+  "frameworks": {
+    "sglang": {
+      "status": "supported",
+      "serve_args": ""
+    },
+    "vllm-omni": {
+      "status": "not_run",
+      "reason": "not yet validated"
+    },
+    "lightx2v": {
+      "status": "not_run",
+      "reason": "not yet validated"
+    },
+    "trtllm-visual": {
+      "status": "not_run",
+      "reason": "not yet validated"
+    },
+    "comfyui": {
+      "status": "not_run",
+      "reason": "not yet validated"
+    },
+    "fastvideo": {
+      "status": "not_run",
+      "reason": "not yet validated"
+    }
+  }
+}

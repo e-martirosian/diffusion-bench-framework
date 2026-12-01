@@ -10648,9 +10648,9 @@
             "fps": 24,
             "seed": 42,
             "num_gpus": 1,
-            "num_inference_steps": 30,
+            "num_inference_steps": 20,
             "guidance_scale": 1.0,
-            "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). 5s = 121 frames @ 24fps, the kandinsky6_vsr family template; steps/guidance are placeholders pending the Pro model's validated defaults. VALIDATION PENDING.",
+            "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). 5s = 121 frames @ 24fps, the kandinsky6_vsr family template; steps/guidance are placeholders pending the Pro model's validated defaults. 2026-11-30: steps 30 -> 20 -- measured on cand-a3-tp4 (910C box): ~61 s/step, so 30 steps ≈ 30.5 min per request and exceeded the 1200 s request deadline (warmup 3-step requests ≈ 183 s each completed cleanly; the server was progressing, not stuck). 20 steps ≈ 20.5 min per request; run a3 rounds with DIFFUSION_BENCH_REQUEST_TIMEOUT=2400. VALIDATION PENDING.",
             "model_memory_gb": 62.0,
             "model_memory_note": "29B dual-stream (19B video + 5B audio + 5B cross-attention) bf16 + encoder (published params; encoder est). Est. total ~62 GB resident weights; measured 2026-11-30: TP-2 OOMed on the 910C box -> 4 cards TP-4.",
             "frameworks": {
