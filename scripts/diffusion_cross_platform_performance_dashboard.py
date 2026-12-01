@@ -150,6 +150,22 @@ def _hw_label(merged: dict) -> str:
 
 
 def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> str:
+    # Only render cases the current config still defines. A run's result JSONs
+    # can carry cases that have since been deleted from the matrix; keep them out
+    # of this dashboard (merged.json itself is left intact so publishing can
+    # still revive retired cases via configs/benchmark/retired_cases.json).
+    catalog_ids = {str(c["id"]) for c in catalog}
+    merged = {
+        **merged,
+        "results": [
+            r for r in merged.get("results", []) if str(r.get("case_id") or "") in catalog_ids
+        ],
+        "throughput_results": [
+            r for r in merged.get("throughput_results", [])
+            if str(r.get("case_id") or "") in catalog_ids
+        ],
+    }
+
     lines = ["# Diffusion Cross-Platform Performance Dashboard", ""]
     ts = str(merged.get("timestamp", ""))[:10]
     sha = merged.get("commit_sha", "unknown")

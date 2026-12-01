@@ -135,7 +135,6 @@ kandinsky6_pro_sft_t2v_5s
 sana_video_2b_t2v_480p
 sana_video_20_5b_t2v_720p
 wan21_i2v_14b_720p
-f3_image_small_t2i_1024
 ideogram4_fal_fast_t2i_1024
 ideogram4_fal_instant_t2i_1024
 ideogram4_nf4_t2i_1024
@@ -152,9 +151,7 @@ sana15_4_8b_t2i_1024
 sd3_medium_t2i_1024
 sd3_medium_diffusers_t2i_1024
 sd35_large_t2i_1024
-sd35_large_diffusers_t2i_1024
 sd35_medium_t2i_1024
-sd35_medium_diffusers_t2i_1024
 firered_image_edit_10_1024
 firered_image_edit_11_1024
 flux2_klein_9b_t2i_1024

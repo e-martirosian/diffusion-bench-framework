@@ -80,7 +80,6 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | sana_video_2b_t2v_480p | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | sana_video_20_5b_t2v_720p | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | wan21_i2v_14b_720p | image-to-video | profile | TODO | TODO | TODO | TODO | TODO |
-| f3_image_small_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | ideogram4_fal_fast_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | ideogram4_fal_instant_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | ideogram4_nf4_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
@@ -106,9 +105,7 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | sd3_medium_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | sd3_medium_diffusers_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | sd35_large_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
-| sd35_large_diffusers_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | sd35_medium_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
-| sd35_medium_diffusers_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | qwen_image_nvfp4_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | firered_image_edit_10_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
 | firered_image_edit_11_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
