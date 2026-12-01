@@ -226,18 +226,25 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
     lines.append(header)
     lines.append(sep)
 
-    # One row per case (deduplicated by case_id). Consecutive rows sharing an
-    # organization or a model show the name once: markdown has no rowspan, so
-    # the repeats leave those cells empty and read as one merged block.
+    # One row per case (deduplicated by case_id), sorted so a model's siblings
+    # sit together: organization, then model, then the config's original order.
+    # Markdown has no rowspan, so consecutive rows sharing an organization or a
+    # model leave those cells empty and read as one merged block.
+    rows: list[tuple[tuple[str, str, int], dict]] = []
     seen_cases: set[str] = set()
-    prev_org = None
-    prev_model = None
-    for r in merged.get("results", []):
+    for idx, r in enumerate(merged.get("results", [])):
         cid = r["case_id"]
         if cid in seen_cases:
             continue
         seen_cases.add(cid)
+        org, model_name = _model_parts(r.get("model"))
+        rows.append(((org.lower(), model_name.lower(), idx), r))
+    rows.sort(key=lambda item: item[0])
 
+    prev_org = None
+    prev_model = None
+    for _key, r in rows:
+        cid = r["case_id"]
         case_fws = current_cases.get(cid, {})
         sg_lat = case_fws.get("sglang")
 
