@@ -7,7 +7,7 @@
   "width": 1280,
   "height": 720,
   "seed": 42,
-  "num_gpus": 1,
+  "num_gpus": 4,
   "num_inference_steps": 30,
   "guidance_scale": 1.0,
   "num_frames": 121,

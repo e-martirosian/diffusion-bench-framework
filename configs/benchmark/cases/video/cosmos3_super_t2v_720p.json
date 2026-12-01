@@ -10,7 +10,7 @@
   "num_frames": 189,
   "fps": 24,
   "seed": 123,
-  "num_gpus": 1,
+  "num_gpus": 4,
   "num_inference_steps": 35,
   "guidance_scale": 6.0,
   "request_extra": {
@@ -26,7 +26,11 @@
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "num_gpus": 4,
+      "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --cfg-parallel-size 2 --ulysses-degree 2",
+      "extra_env": {
+        "SGLANG_DISABLE_COSMOS3_GUARDRAILS": "1"
+      }
     },
     "vllm-omni": {
       "status": "not_run",

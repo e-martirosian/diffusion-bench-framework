@@ -9690,7 +9690,7 @@
             "width": 1280,
             "height": 720,
             "seed": 42,
-            "num_gpus": 1,
+            "num_gpus": 4,
             "num_inference_steps": 30,
             "guidance_scale": 1.0,
             "num_frames": 121,
@@ -10469,7 +10469,7 @@
             "width": 1280,
             "height": 720,
             "seed": 0,
-            "num_gpus": 1,
+            "num_gpus": 4,
             "num_inference_steps": 35,
             "guidance_scale": 6.0,
             "request_extra": {
@@ -10483,7 +10483,11 @@
             "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Params mirror cosmos3_nano_t2i_720p; the nano case serves Cosmos3 multi-GPU (cfg-parallel 2) — add tuned command_profiles after the first single-card run. VALIDATION PENDING.",
             "frameworks": {
                 "sglang": {
-                    "serve_args": ""
+                    "num_gpus": 4,
+                    "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --cfg-parallel-size 2 --tp-size 2",
+                    "extra_env": {
+                        "SGLANG_DISABLE_COSMOS3_GUARDRAILS": "1"
+                    }
                 }
             },
             "report_framework_statuses": {
@@ -10513,7 +10517,7 @@
             "num_frames": 189,
             "fps": 24,
             "seed": 123,
-            "num_gpus": 1,
+            "num_gpus": 4,
             "num_inference_steps": 35,
             "guidance_scale": 6.0,
             "request_extra": {
@@ -10528,7 +10532,11 @@
             "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Params mirror cosmos3_nano_t2v_720p_189f (189f @ 24fps, 720p); the nano case serves Cosmos3 4-GPU (cfg-parallel 2 + ulysses 2) — add tuned command_profiles after the first single-card run, and expect the a3 constraints recorded for the nano cases. VALIDATION PENDING.",
             "frameworks": {
                 "sglang": {
-                    "serve_args": ""
+                    "num_gpus": 4,
+                    "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --cfg-parallel-size 2 --ulysses-degree 2",
+                    "extra_env": {
+                        "SGLANG_DISABLE_COSMOS3_GUARDRAILS": "1"
+                    }
                 }
             },
             "report_framework_statuses": {
@@ -10558,7 +10566,7 @@
             "num_frames": 189,
             "fps": 24,
             "seed": 1111,
-            "num_gpus": 1,
+            "num_gpus": 4,
             "num_inference_steps": 35,
             "guidance_scale": 6.0,
             "request_extra": {
@@ -10573,7 +10581,11 @@
             "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Params mirror cosmos3_nano_i2v_720p_189f; the reference image comes from the harness test_image_url until the Super-Image2Video repo's example asset is confirmed (nano pins its own example_i2v_input.jpg). VALIDATION PENDING.",
             "frameworks": {
                 "sglang": {
-                    "serve_args": ""
+                    "num_gpus": 4,
+                    "serve_args": "--model-type diffusion --warmup-mode server --attention-backend fa --cfg-parallel-size 2 --ulysses-degree 2",
+                    "extra_env": {
+                        "SGLANG_DISABLE_COSMOS3_GUARDRAILS": "1"
+                    }
                 }
             },
             "report_framework_statuses": {
