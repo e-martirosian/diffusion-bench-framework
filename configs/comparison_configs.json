@@ -10834,14 +10834,14 @@
             "label": "SANA-Video 2.0 5B 720p",
             "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
             "width": 1280,
-            "height": 720,
+            "height": 736,
             "num_frames": 121,
             "fps": 24,
             "seed": 42,
             "num_gpus": 1,
-            "num_inference_steps": 30,
-            "guidance_scale": 1.0,
-            "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (e2e)). 5s @ 24fps per the SANA-Video 2.0 model card; steps/guidance are placeholders pending validated defaults. VALIDATION PENDING.",
+            "num_inference_steps": 50,
+            "guidance_scale": 8.0,
+            "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (e2e)). 2026-12-01: height 720 -> 736 -- sglang SanaVideo2LatentPreparationStage rejects height/width not divisible by 32, and 736x1280 is the official 720p output bucket per the model card (its verified example encodes 1280x736). num_frames 121 satisfies the card's (num_frames - 1) % 8 == 0 frame constraint; the official bucket is 193 frames @ 24fps (~8 s) if a full-length arm is wanted. steps/guidance set to the card's validated inference defaults (50 steps, CFG 8; sglang flow_shift default 12 matches the card). VALIDATION PENDING.",
             "frameworks": {
                 "sglang": {
                     "serve_args": ""
