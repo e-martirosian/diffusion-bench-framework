@@ -95,6 +95,14 @@ def _task_label(entry: dict) -> str:
     return " ".join(parts)
 
 
+def _model_parts(model) -> tuple[str, str]:
+    """Split a repo id ("Org/Model") into (organization, model name)."""
+    if not model:
+        return ("", "")
+    org, _, name = str(model).partition("/")
+    return (org, name) if name else ("", org)
+
+
 def _md_cell(value) -> str:
     if value is None:
         return "-"
@@ -202,8 +210,8 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
             risk_map[cid] = _assess_risk(cid, current_cases, history, other_frameworks)
 
     hw_label = _hw_label(merged)
-    header = "| Model | Task |"
-    sep = "|-------|------|"
+    header = "| Organization | Model | Task |"
+    sep = "|--------------|-------|------|"
     for fw in all_frameworks:
         if fw == "sglang":
             header += f" sglang {hw_label} (s) |"
@@ -218,10 +226,11 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
     lines.append(header)
     lines.append(sep)
 
-    # One row per case (deduplicated by case_id). Consecutive rows sharing a
-    # model show the name once: markdown has no rowspan, so the repeats leave
-    # the Model cell empty and read as one merged block.
+    # One row per case (deduplicated by case_id). Consecutive rows sharing an
+    # organization or a model show the name once: markdown has no rowspan, so
+    # the repeats leave those cells empty and read as one merged block.
     seen_cases: set[str] = set()
+    prev_org = None
     prev_model = None
     for r in merged.get("results", []):
         cid = r["case_id"]
@@ -232,11 +241,13 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
         case_fws = current_cases.get(cid, {})
         sg_lat = case_fws.get("sglang")
 
-        model_name = r["model"].split("/")[-1]
-        model_cell = "" if model_name == prev_model else model_name
+        org, model_name = _model_parts(r.get("model"))
+        org_cell = "" if org == prev_org else org
+        model_cell = "" if (org == prev_org and model_name == prev_model) else model_name
+        prev_org = org
         prev_model = model_name
         supported = "✅" if sg_lat is not None else "❌"
-        row = f"| {model_cell} | {_task_label(r)} |"
+        row = f"| {org_cell} | {model_cell} | {_task_label(r)} |"
         lats = {fw: case_fws.get(fw) for fw in all_frameworks}
         valid_lats = [v for v in lats.values() if v is not None]
         min_lat = min(valid_lats) if valid_lats else None
