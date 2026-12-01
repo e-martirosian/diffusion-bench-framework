@@ -56,6 +56,45 @@ def _task_abbrev(task) -> str:
     return TASK_ABBREV.get(task, task)
 
 
+def _resolution(entry: dict) -> str:
+    w = entry.get("width")
+    h = entry.get("height")
+    if not w or not h:
+        return ""
+    if w == h:
+        return str(w)
+    if w > h:
+        return f"{h}p"
+    return f"{w}x{h}"
+
+
+def _duration(entry: dict) -> str:
+    frames = entry.get("num_frames")
+    fps = entry.get("fps")
+    if not frames or not fps:
+        return ""
+    return f"{round(frames / fps)}s"
+
+
+def _task_label(entry: dict) -> str:
+    """Task abbreviation plus the params that tell same-model variants apart.
+
+    e.g. "T2V 480p 5s x2" for a 864x480, 124-frame/24fps, 2-GPU cell, so rows
+    under one model stop reading as identical "T2V".
+    """
+    parts = [_task_abbrev(entry.get("task"))]
+    res = _resolution(entry)
+    if res:
+        parts.append(res)
+    dur = _duration(entry)
+    if dur:
+        parts.append(dur)
+    gpus = entry.get("num_gpus")
+    if gpus and gpus > 1:
+        parts.append(f"x{gpus}")
+    return " ".join(parts)
+
+
 def _md_cell(value) -> str:
     if value is None:
         return "-"
@@ -76,6 +115,11 @@ def _case_catalog(config: dict) -> list[dict]:
                 "id": case.get("id"),
                 "model": case.get("model"),
                 "task": case.get("task"),
+                "width": case.get("width"),
+                "height": case.get("height"),
+                "num_frames": case.get("num_frames"),
+                "fps": case.get("fps"),
+                "num_gpus": case.get("num_gpus"),
                 "sglang_status": (
                     "supported"
                     if "sglang" in (case.get("frameworks") or {})
@@ -176,7 +220,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
         model_cell = "" if model_name == prev_model else model_name
         prev_model = model_name
         supported = "✅" if sg_lat is not None else "❌"
-        row = f"| {model_cell} | {_task_abbrev(r.get('task'))} |"
+        row = f"| {model_cell} | {_task_label(r)} |"
         lats = {fw: case_fws.get(fw) for fw in all_frameworks}
         valid_lats = [v for v in lats.values() if v is not None]
         min_lat = min(valid_lats) if valid_lats else None
@@ -248,7 +292,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
                     cell = _md_cell(f"{status}: {note}" if note else status)
                 lines.append(
                     f"| {str(c.get('model')).split('/')[-1]} "
-                    f"| {_task_abbrev(c.get('task'))} | {cell} |"
+                    f"| {_task_label(c)} | {cell} |"
                 )
                 untested_notes.append(
                     f"{c.get('model')}: sglang {status}, not tested in this run"
