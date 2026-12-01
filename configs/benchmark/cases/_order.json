@@ -61,9 +61,6 @@
     "lingbot_world_t2v",
     "wan22_t2v_a14b_nvfp4",
     "kandinsky6_vsr",
-    "hunyuan3d2",
-    "pi05_base",
-    "flux3_action_droid",
     "cosmos3_super_t2i_720p",
     "cosmos3_super_t2v_720p",
     "cosmos3_super_i2v_720p",
@@ -103,7 +100,6 @@
     "qwen_image_nvfp4_t2i_1024",
     "firered_image_edit_10_1024",
     "firered_image_edit_11_1024",
-    "cosmos3_nano_policy_droid",
     "sana_wm_bidirectional_t2v",
     "sana_wm_streaming_t2v",
     "hy_nomas_t2v",
@@ -114,7 +110,6 @@
     "cosmos3_nano_sim_auto_t2v",
     "wan21_fun_13b_inp_t2v_480p",
     "wan22_animate_14b",
-    "wan22_animate_14b_distilled",
-    "pi05_libero_base"
+    "wan22_animate_14b_distilled"
   ]
 }

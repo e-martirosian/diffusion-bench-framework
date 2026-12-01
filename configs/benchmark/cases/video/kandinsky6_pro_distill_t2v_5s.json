@@ -10,10 +10,10 @@
   "num_frames": 121,
   "fps": 24,
   "seed": 42,
-  "num_gpus": 1,
-  "num_inference_steps": 30,
+  "num_gpus": 4,
+  "num_inference_steps": 8,
   "guidance_scale": 1.0,
-  "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). 5s = 121 frames @ 24fps, the kandinsky6_vsr family template; steps/guidance are placeholders — the distilled checkpoint likely wants fewer steps. VALIDATION PENDING.",
+  "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). 5s = 121 frames @ 24fps, the kandinsky6_vsr family template. 2026-12-02: steps 30 -> 8 -- this is a distilled checkpoint (guidance_scale 1.0, no CFG) so 30 steps was both slow (~61 s/step on cand-a3-tp4 ≈ 30 min) and off-recipe. 8 steps ≈ 8 min/request. VALIDATION PENDING -- confirm 8 against the HF model card and measure before promoting.",
   "frameworks": {
     "sglang": {
       "status": "supported",

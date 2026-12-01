@@ -64,12 +64,9 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | longlive2_t2v | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | mova_360p_ti2va | text-image-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | lingbot_video_moe_t2v | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
-| lingbot_world_t2v | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
+| lingbot_world_t2v | image-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | wan22_t2v_a14b_nvfp4 | text-to-video | n/a | TODO | TODO | TODO | TODO | TODO |
 | kandinsky6_vsr | video-super-resolution | n/a | TODO | TODO | TODO | TODO | TODO |
-| hunyuan3d2 | text-to-3d | n/a | TODO | TODO | TODO | TODO | TODO |
-| pi05_base | action | n/a | TODO | TODO | TODO | TODO | TODO |
-| flux3_action_droid | action | n/a | TODO | TODO | TODO | TODO | TODO |
 | cosmos3_super_t2i_720p | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | cosmos3_super_t2v_720p | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | cosmos3_super_i2v_720p | image-to-video | profile | TODO | TODO | TODO | TODO | TODO |
@@ -109,7 +106,6 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | qwen_image_nvfp4_t2i_1024 | text-to-image | profile | TODO | TODO | TODO | TODO | TODO |
 | firered_image_edit_10_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
 | firered_image_edit_11_1024 | image-edit | profile | TODO | TODO | TODO | TODO | TODO |
-| cosmos3_nano_policy_droid | action | n/a | TODO | TODO | TODO | TODO | TODO |
 | sana_wm_bidirectional_t2v | text-to-video | n/a | TODO | TODO | TODO | TODO | TODO |
 | sana_wm_streaming_t2v | text-to-video | n/a | TODO | TODO | TODO | TODO | TODO |
 | hy_nomas_t2v | text-to-video | n/a | TODO | TODO | TODO | TODO | TODO |
@@ -121,4 +117,3 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | wan21_fun_13b_inp_t2v_480p | image-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | wan22_animate_14b | image-to-video | n/a | TODO | TODO | TODO | TODO | TODO |
 | wan22_animate_14b_distilled | image-to-video | n/a | TODO | TODO | TODO | TODO | TODO |
-| pi05_libero_base | action | profile | TODO | TODO | TODO | TODO | TODO |

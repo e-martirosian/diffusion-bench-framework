@@ -8,8 +8,8 @@
   "height": 1024,
   "seed": 42,
   "num_gpus": 1,
-  "num_inference_steps": 20,
-  "_note": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Ideogram-4 derives steps and guidance from its sampling preset (V4_DEFAULT_20: 20 steps, final guidance 7); guidance_scale is intentionally omitted because the model rejects an explicit value. VALIDATION PENDING.",
+  "num_inference_steps": 8,
+  "_note": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). Ideogram-4 derives steps and guidance from its sampling preset (V4_INSTANT_8: 8 steps, CFG- and timestep-distilled); guidance_scale is intentionally omitted because the model rejects an explicit value. VALIDATION PENDING.",
   "frameworks": {
     "sglang": {
       "status": "supported",

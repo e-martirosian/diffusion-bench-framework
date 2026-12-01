@@ -232,18 +232,18 @@ offloaded on datacenter hardware without one (see KNOWN_COMPETITOR_VIOLATIONS).
 | kandinsky6_pro_t2v_5s | sglang | mi355x | `default` |  |  |  |  |  |
 | kandinsky6_pro_t2v_5s | sglang | rtx4090 | `default` |  |  |  |  |  |
 | kandinsky6_pro_t2v_5s | sglang | rtx5090 | `default` |  |  |  |  |  |
-| lingbot_video_moe_t2v | sglang | a3 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | b200 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | b300 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | gb200 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | gb300 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | h100 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | h200 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | mi300x | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | mi350x | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | mi355x | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | rtx4090 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
-| lingbot_video_moe_t2v | sglang | rtx5090 | `cand-a3-tp2` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 2 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | a3 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | b200 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | b300 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | gb200 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | gb300 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | h100 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | h200 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | mi300x | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | mi350x | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | mi355x | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | rtx4090 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
+| lingbot_video_moe_t2v | sglang | rtx5090 | `cand-a3-tp4` |  |  |  | `--model-type diffusion --warmup-mode server --tp-size 4 --enable-torch-compile false` |  |
 | ltx2.5_twostage_t2v_2gpus | sglang | a3 | `cand-a3-offload` | yes |  |  | `--model-type diffusion --warmup-mode server --pipeline-class-name LTX2TwoStagePipeline --ulysses-degree 2 --dit-layerwise-offload true --enable-torch-compile false` |  |
 | ltx2.5_twostage_t2v_2gpus | sglang | b200 | `default` |  |  |  | `--model-type diffusion --warmup-mode server --pipeline-class-name LTX2TwoStagePipeline --dit-layerwise-offload false --performance-mode speed --enable-torch-compile false --ulysses-degree 2` |  |
 | ltx2.5_twostage_t2v_2gpus | sglang | b300 | `b300-auto-bcg` |  |  |  | `--model-type diffusion --warmup-mode server --pipeline-class-name LTX2TwoStagePipeline --dit-layerwise-offload false --performance-mode speed --enable-torch-compile false --enable-breakable-cuda-graph true --warmup-resolutions 1920x1088 --warmup-num-frames 121` |  |

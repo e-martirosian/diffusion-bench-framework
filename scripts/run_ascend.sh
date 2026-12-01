@@ -57,8 +57,10 @@ TAG="${TAG:-ascend${DBF_HARDWARE_PROFILE}}"
 # after the group's last case. Excluded -- sglang `unsupported` there, so no
 # sglang round can ever run them: qwen_image_2512_1024 ("MUSA-only
 # checkpoint"), qwen_image_edit_1024, flux2_dev_nvfp4_t2i_1024,
-# wan22_t2v_a14b_nvfp4, comfy_ideogram4_t2i, kandinsky6_vsr, hunyuan3d2,
-# pi05_base, flux3_action_droid. Also excluded: flux3_klein_base_t2i_1024 --
+# wan22_t2v_a14b_nvfp4, comfy_ideogram4_t2i, kandinsky6_vsr. Removed from
+# cases (not diffusion image/video models): hunyuan3d2 (3D), pi05_base,
+# pi05_libero_base, flux3_action_droid, cosmos3_nano_policy_droid (action).
+# Also excluded: flux3_klein_base_t2i_1024 --
 # its model (black-forest-labs/flux-3-image-klein-base) has no
 # model_paths.json entry; only flux-3-image-klein is mapped, and runs as
 # flux3_image_klein_t2i_1024. Multi-GPU cases (num_gpus 2/4) need GPUS to
@@ -118,7 +120,22 @@ wan22_ti2v_5b_fullattn
 llada_image_t2i_1024
 qwen_image_edit_2509_1024"
 
-CASE_GROUPS="mova_360p_ti2va"
+CASE_GROUPS="hunyuanvideo_t2v_720p
+kandinsky6_pro_distill_t2v_5s
+ideogram4_fal_fast_t2i_1024
+ideogram4_fal_instant_t2i_1024
+ideogram4_nf4_t2i_1024
+longlive2_t2v ✅
+lingbot_video_moe_t2v
+lingbot_world_t2v
+helios_base_t2v
+ltx23_t2v_720p
+fasth3_omni_t2v
+wan21_i2v_14b_720p
+wan21_t2v_14b_720p
+wan22_i2v_a14b_720p
+wan22_t2v_a14b_720p
+minimax_h3_fasth3_v2_t2va_5s"
 
 # 2026-11-26 support-table rows -- new case files below (models also added to
 # model_paths.json). The coverage-No rows were confirmed supported in current
@@ -163,7 +180,6 @@ longcat_image_edit_turbo_1024
 longcat_image_edit_1024
 moss_image_base_t2i_1024
 moss_image_sft_t2i_1024
-pi05_libero_base
 qwen_image_nvfp4_t2i_1024
 wan21_fun_13b_inp_t2v_480p"
 
