@@ -91,7 +91,7 @@ def _merge_entries(runs: list[tuple[Path, dict]], key: str, case_rank: dict[str,
     return sorted(by_key.values(), key=lambda entry: _entry_sort_key(case_rank, entry))
 
 
-def merge_results(paths: list[Path], output_json: Path, config_path: Path, run_id: str | None = None) -> dict:
+def merge_results(paths: list[Path], output_json: Path, config_path: Path, run_id: str | None = None, ignore_commit: bool = False) -> dict:
     runs = [(path, _load(path)) for path in paths]
     if not runs:
         raise ValueError("at least one result JSON is required")
@@ -99,7 +99,7 @@ def merge_results(paths: list[Path], output_json: Path, config_path: Path, run_i
     case_rank = _case_order(config_path)
     merged: dict = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "commit_sha": _git_head() or runs[-1][1].get("commit_sha") or "unknown",
+        "commit_sha": "" if ignore_commit else (_git_head() or runs[-1][1].get("commit_sha") or "unknown"),
         "run_id": run_id or output_json.stem,
         "hardware": {},
         "sglang_runtime": {},
@@ -182,14 +182,14 @@ def merge_results(paths: list[Path], output_json: Path, config_path: Path, run_i
 
     modes = set()
     for path, data in runs:
-        merged["source_results"].append(
-            {
-                "path": path.as_posix(),
-                "run_id": data.get("run_id"),
-                "commit_sha": data.get("commit_sha"),
-                "timestamp": data.get("timestamp"),
-            }
-        )
+        source = {
+            "path": path.as_posix(),
+            "run_id": data.get("run_id"),
+            "timestamp": data.get("timestamp"),
+        }
+        if not ignore_commit:
+            source["commit_sha"] = data.get("commit_sha")
+        merged["source_results"].append(source)
         if data.get("hardware"):
             merged["hardware"] = copy.deepcopy(data["hardware"])
         if data.get("sglang_runtime"):
@@ -270,9 +270,15 @@ def main() -> None:
     parser.add_argument("--dashboard-md", required=True, type=Path)
     parser.add_argument("--issue-md", required=True, type=Path)
     parser.add_argument("--run-id")
+    parser.add_argument(
+        "--ignore-commit",
+        action="store_true",
+        help="drop commit info (top-level commit_sha and per-source commits) so "
+        "runs from different commits can be merged without a misleading single commit",
+    )
     args = parser.parse_args()
 
-    merged = merge_results(args.results, args.output_json, args.config, args.run_id)
+    merged = merge_results(args.results, args.output_json, args.config, args.run_id, args.ignore_commit)
     write_artifacts(merged, args.dashboard_md, args.issue_md)
     print(args.output_json)
     print(args.dashboard_md)

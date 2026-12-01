@@ -109,8 +109,11 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
     lines = ["# Diffusion Cross-Platform Performance Dashboard", ""]
     ts = str(merged.get("timestamp", ""))[:10]
     sha = merged.get("commit_sha", "unknown")
-    sha_s = sha[:7] if sha and sha != "unknown" else "?"
-    lines.append(f"*Generated: {ts} | Commit: `{sha_s}`*\n")
+    if sha:
+        sha_s = sha[:7] if sha != "unknown" else "?"
+        lines.append(f"*Generated: {ts} | Commit: `{sha_s}`*\n")
+    else:
+        lines.append(f"*Generated: {ts}*\n")
 
     current_cases = _extract_case_results(merged)
     dispersed = _dispersed_cases(merged)

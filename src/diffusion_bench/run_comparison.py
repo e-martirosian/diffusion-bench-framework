@@ -3645,6 +3645,14 @@ def run_case_framework(
     env = os.environ.copy()
     env.update(fw_cfg.get("extra_env", {}))
     env = _apply_benchmark_env(env)
+    if _is_npu():
+        # Ascend HCCL binds a fixed NPU-side socket (default 16666) per
+        # communication domain. sglang creates several domains on the same
+        # ranks (world + tensor-parallel), so the second hcclCommInitRootInfo
+        # re-binds the same port and dies with EI0020 ("port 16666 already
+        # bound"). Let the OS assign ports so each domain gets its own. A
+        # profile may still pin HCCL_NPU_SOCKET_PORT_RANGE via extra_env.
+        env.setdefault("HCCL_NPU_SOCKET_PORT_RANGE", "auto")
     if framework in REQUIRES_TORCH_COMPILE:
         # This framework cannot run in eager mode; let it keep torch.compile.
         env.pop("TORCH_COMPILE_DISABLE", None)

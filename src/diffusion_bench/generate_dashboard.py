@@ -298,7 +298,10 @@ def generate_dashboard(
     lines.append("# Diffusion Cross-Framework Performance Dashboard\n")
     ts = current.get("timestamp", datetime.now(timezone.utc).isoformat())
     sha = current.get("commit_sha", "unknown")
-    lines.append(f"*Generated: {_short_date(ts)} | Commit: `{_short_sha(sha)}`*\n")
+    if sha:
+        lines.append(f"*Generated: {_short_date(ts)} | Commit: `{_short_sha(sha)}`*\n")
+    else:
+        lines.append(f"*Generated: {_short_date(ts)}*\n")
 
     current_cases = _extract_case_results(current)
     case_ids = list(current_cases.keys())
@@ -1166,6 +1169,11 @@ def build_issue_report_comment(results: dict) -> str:
         if source_names:
             reproduce_parts.append("inputs: " + ", ".join(source_names))
 
+    bench_commit_row = (
+        [f"| bench_commit | {_md_cell(results.get('commit_sha'))} |"]
+        if results.get("commit_sha")
+        else []
+    )
     lines = [
         f"## Diffusion Benchmark Data - {_md_cell(results.get('timestamp'))}",
         "",
@@ -1173,7 +1181,7 @@ def build_issue_report_comment(results: dict) -> str:
         "| --- | --- |",
         f"| run_id | {_md_cell(results.get('run_id'))} |",
         f"| data | {_md_cell(_report_data_modes(results))} |",
-        f"| bench_commit | {_md_cell(results.get('commit_sha'))} |",
+        *bench_commit_row,
         f"| gpu | {_md_cell(hardware)} |",
         f"| reproduce | {_md_cell('; '.join(reproduce_parts))} |",
         "",

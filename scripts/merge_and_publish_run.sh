@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Merge a finished run's per-case JSONs, gate it, and publish.
 #
-#   scripts/merge_and_publish_run.sh <results-glob> <run-id> <label> <gpu> <reproduce> [--live] [--keep-latest] [--round ID --round-label TEXT] [--note K=V ...]
+#   scripts/merge_and_publish_run.sh <results-glob> <run-id> <label> <gpu> <reproduce> [--live] [--keep-latest] [--round ID --round-label TEXT] [--note K=V ...] [--ignore-commit]
 #
 #   scripts/merge_and_publish_run.sh \
 #       'tmp/pull/run_b200final0913_*.json' b200x4-final-20260913 \
@@ -33,12 +33,14 @@ REPRODUCE="${5:?repo-relative path of the script that produced this run}"
 shift 5
 
 LIVE=0
+IGNORE_COMMIT=0
 # Expanded below as ${PUBLISH_ARGS[@]+"${PUBLISH_ARGS[@]}"}: under `set -u` an empty array is an
 # unbound variable in bash < 4.4, and macOS still ships 3.2.
 PUBLISH_ARGS=()
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --live) LIVE=1; shift ;;
+    --ignore-commit) IGNORE_COMMIT=1; shift ;;
     --keep-latest) PUBLISH_ARGS+=(--keep-latest); shift ;;
     --round|--round-label) PUBLISH_ARGS+=("$1" "$2"); shift 2 ;;
     --note) PUBLISH_ARGS+=(--note "$2"); shift 2 ;;
@@ -61,6 +63,7 @@ DIFFUSION_BENCH_STRICT_COMMANDS=1 PYTHONPATH=src "${PY_BIN}" \
   --output-json "${OUT}/merged.json" \
   --dashboard-md "${OUT}/dashboard.md" \
   --issue-md "${OUT}/issue.md" \
+  $([ "${IGNORE_COMMIT}" = 1 ] && echo --ignore-commit) \
   --run-id "${RUN_ID}" || exit 1
 
 echo "=== diffusion cross-platform dashboard ==="
