@@ -7,13 +7,13 @@
   "width": 1024,
   "height": 1024,
   "seed": 42,
-  "num_gpus": 1,
+  "num_gpus": 4,
   "num_inference_steps": 30,
   "guidance_scale": 1.0,
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "serve_args": "--tp-size 4"
     },
     "vllm-omni": {
       "status": "not_run",

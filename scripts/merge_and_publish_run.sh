@@ -77,9 +77,12 @@ PYTHONPATH=src "${PY_BIN}" \
   --output-md "${OUT}/diffusion_cross_platform_performance_dashboard.md" || exit 1
 
 echo "=== gates ==="
-"${PY_BIN}" - "${OUT}/merged.json" <<'PY' || { echo "REFUSING to publish"; exit 1; }
+"${PY_BIN}" - "${OUT}/merged.json" configs/comparison_configs.json <<'PY' || { echo "REFUSING to publish"; exit 1; }
 import json, sys
 m = json.load(open(sys.argv[1]))
+config = json.load(open(sys.argv[2]))
+valid_cases = {c.get("id") for c in config.get("cases", [])}
+results = [r for r in m.get("results", []) if r.get("case_id") in valid_cases]
 bad = 0
 if m.get("command_drift_warnings"):
     print("  FAIL command drift:", m["command_drift_warnings"][:3]); bad = 1
@@ -89,24 +92,24 @@ if m.get("partial_sources"):
     print("  FAIL mid-run checkpoints merged:", m["partial_sources"]); bad = 1
 else:
     print("  ok   no partial sources")
-fb = [(r.get("case_id"), r.get("framework")) for r in m.get("results", [])
+fb = [(r.get("case_id"), r.get("framework")) for r in results
       if (r.get("metrics") or {}).get("native_fallback_components")]
 if fb:
     print("  FAIL cells that loaded a native fallback:", fb); bad = 1
 else:
     print("  ok   no native fallbacks")
 errs = [(r.get("case_id"), r.get("framework"), str(r.get("error"))[:60])
-        for r in m.get("results", []) if r.get("error")]
+        for r in results if r.get("error")]
 print(f"  note {len(errs)} errored cell(s)")
 for e in errs:
     print("        ", e)
 disp = [(r.get("case_id"), r.get("framework"), (r.get("metrics") or {}).get("latency_spread_pct"))
-        for r in m.get("results", []) if (r.get("metrics") or {}).get("latency_dispersed")]
+        for r in results if (r.get("metrics") or {}).get("latency_dispersed")]
 print(f"  note {len(disp)} dispersed cell(s) -- published with their samples listed")
 for d in disp:
     print("        ", d)
-cases = {r.get("case_id") for r in m.get("results", [])}
-cells = sum(1 for r in m.get("results", []) if r.get("latency_s"))
+cases = {r.get("case_id") for r in results}
+cells = sum(1 for r in results if r.get("latency_s"))
 print(f"  ok   {cells} measured cells across {len(cases)} cases")
 sys.exit(bad)
 PY

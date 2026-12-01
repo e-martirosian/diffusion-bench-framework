@@ -7,7 +7,7 @@
   "width": 1280,
   "height": 720,
   "seed": 42,
-  "num_gpus": 1,
+  "num_gpus": 4,
   "num_inference_steps": 30,
   "guidance_scale": 5.0,
   "num_frames": 81,
@@ -15,7 +15,7 @@
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "serve_args": "--enable-cfg-parallel --tp-size 2"
     },
     "vllm-omni": {
       "status": "not_run",

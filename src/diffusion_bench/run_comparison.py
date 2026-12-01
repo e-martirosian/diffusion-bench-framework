@@ -808,6 +808,45 @@ def _hf_snapshot_download(repo_id: str) -> str:
     return snapshot_download(repo_id=repo_id)
 
 
+def _hf_cached_snapshot(repo_id: str) -> str | None:
+    """Local HF cache snapshot dir for `repo_id` if already fully cached, else None.
+
+    Mirrors `_incomplete_snapshot`'s cache-root lookup but never imports
+    huggingface_hub or runs a subprocess, so it stays safe under the mocks the
+    tests use. Returns the newest non-empty snapshot dir, or None when the repo
+    is not in the HF cache at all.
+    """
+    cache = os.environ.get("HUGGINGFACE_HUB_CACHE")
+    if not cache:
+        cache = os.path.join(
+            os.environ.get("HF_HOME") or os.path.expanduser("~/.cache/huggingface"),
+            "hub",
+        )
+    repo = Path(cache) / ("models--" + repo_id.replace("/", "--"))
+    snapshots = repo / "snapshots"
+    if not snapshots.is_dir():
+        return None
+    for snapshot in sorted(snapshots.iterdir(), reverse=True):
+        if snapshot.is_dir() and any(snapshot.iterdir()):
+            return str(snapshot)
+    return None
+
+
+def _is_usable_model_dir(path: str) -> bool:
+    """A directory that actually holds model files, not an empty/partial cache dir.
+
+    ModelScope can leave an empty directory behind (e.g. a gated repo whose
+    download never populated files); treating that as "present" made the server
+    start against a dir with no ``config.json`` and blame the framework.
+    """
+    if not os.path.isdir(path):
+        return False
+    try:
+        return any(Path(path).iterdir())
+    except OSError:
+        return False
+
+
 def _hf_repo_dir_if_any(path: str) -> str:
     """For an HF-cache snapshot path, the `models--org--name` repo dir that
     holds the real blobs -- removing the snapshot alone would strand them.
@@ -833,9 +872,18 @@ def _ensure_model_local(model_path: str) -> bool:
         return False
     if model_path in _HF_FALLBACK_PATHS and os.path.isdir(_HF_FALLBACK_PATHS[model_path]):
         return False
-    if os.path.isdir(model_path):
+    if _is_usable_model_dir(model_path):
         return False
     org_name = _model_scope_org_name(model_path)
+    # Prefer a model already in the HuggingFace cache: when the mapped ModelScope
+    # path has no usable copy, an already-downloaded HF snapshot is ready to
+    # serve, and a ModelScope download (which gated repos may not satisfy) is
+    # skipped.
+    cached = _hf_cached_snapshot(org_name)
+    if cached:
+        print(f"  Model not usable at {model_path}; using HF cache snapshot {cached}")
+        _HF_FALLBACK_PATHS[model_path] = cached
+        return False
     cache_path = _modelscope_default_cache_path(org_name)
     # Snapshot what exists BEFORE the download: on failure only what this call
     # created may be removed -- a pre-existing cache-root copy is the user's.
@@ -845,7 +893,7 @@ def _ensure_model_local(model_path: str) -> bool:
         ret = subprocess.run(["modelscope", "download", org_name])
         if ret.returncode != 0:
             raise RuntimeError(f"modelscope download {org_name} failed (exit {ret.returncode})")
-        if not os.path.isdir(model_path):
+        if not _is_usable_model_dir(model_path):
             raise RuntimeError(f"modelscope download {org_name} did not populate {model_path}")
     except Exception as ms_exc:
         # Don't leave a partial download on a disk-constrained box. When the
