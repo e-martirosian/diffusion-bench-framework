@@ -7,16 +7,16 @@
   "width": 1280,
   "height": 720,
   "seed": 42,
-  "num_gpus": 1,
+  "num_gpus": 2,
   "num_inference_steps": 30,
   "guidance_scale": 5.0,
   "num_frames": 81,
   "fps": 16,
-  "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (CI)). 720P sibling of wan21_i2v_14b_480p (which runs in CASE_GROUPS2); params mirror the 480P case at 720p. VALIDATION PENDING.",
+  "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (CI)). 720P sibling of wan21_i2v_14b_480p (which runs in CASE_GROUPS2); params mirror the 480P case at 720p. 2 GPUs with CFG parallelism (guidance_scale 5.0 -> two CFG branches, one per GPU) to keep the 720p cell within the request timeout. VALIDATION PENDING.",
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "serve_args": "--enable-cfg-parallel"
     },
     "vllm-omni": {
       "status": "not_run",
