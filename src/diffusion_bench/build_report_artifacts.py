@@ -74,7 +74,27 @@ def _merge_dict(dst: dict, src: dict | None) -> dict:
     return dst
 
 
-def _merge_entries(runs: list[tuple[Path, dict]], key: str, case_rank: dict[str, int]) -> list[dict]:
+def _entry_score(entry: dict) -> int:
+    """Rank a cell for cross-run dedup: measured > failed > bare status row.
+
+    When several runs produced the same (case, framework, device) cell, keep the
+    one that actually measured -- a failed rerun must not overwrite a successful
+    earlier result. Equal scores keep the later run, preserving single-run
+    last-wins behavior.
+    """
+    if entry.get("latency_s") is not None and not entry.get("error"):
+        return 2
+    if entry.get("error"):
+        return 1
+    return 0
+
+
+def _merge_entries(
+    runs: list[tuple[Path, dict]],
+    key: str,
+    case_rank: dict[str, int],
+    prefer_success: bool = False,
+) -> list[dict]:
     by_key: dict[tuple[str, str, str], dict] = {}
     for path, data in runs:
         run_device = str((data.get("hardware") or {}).get("device") or "gpu")
@@ -87,7 +107,9 @@ def _merge_entries(runs: list[tuple[Path, dict]], key: str, case_rank: dict[str,
             cloned = copy.deepcopy(entry)
             cloned.setdefault("source_result", path.as_posix())
             cloned.setdefault("device", entry_key[2])
-            by_key[entry_key] = cloned
+            existing = by_key.get(entry_key)
+            if not prefer_success or existing is None or _entry_score(cloned) >= _entry_score(existing):
+                by_key[entry_key] = cloned
     return sorted(by_key.values(), key=lambda entry: _entry_sort_key(case_rank, entry))
 
 
@@ -114,8 +136,8 @@ def merge_results(paths: list[Path], output_json: Path, config_path: Path, run_i
         "torch_compile_disabled": None,
         "reproduce_script": "scripts/generate_h200_report_artifacts.sh",
         "source_results": [],
-        "results": _merge_entries(runs, "results", case_rank),
-        "throughput_results": _merge_entries(runs, "throughput_results", case_rank),
+        "results": _merge_entries(runs, "results", case_rank, ignore_commit),
+        "throughput_results": _merge_entries(runs, "throughput_results", case_rank, ignore_commit),
     }
 
     # Guard: published rows must describe what the CURRENT config would run.
