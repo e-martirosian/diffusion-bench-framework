@@ -73,7 +73,6 @@ A trailing `(h100: FAIL)` is a `status_by_hardware` override: the cell reads dif
 | cosmos3_edge_t2v_720p | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | kandinsky6_pro_t2v_5s | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | kandinsky6_pro_distill_t2v_5s | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
-| kandinsky6_pro_sft_t2v_5s | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | sana_video_2b_t2v_480p | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | sana_video_20_5b_t2v_720p | text-to-video | profile | TODO | TODO | TODO | TODO | TODO |
 | wan21_i2v_14b_720p | image-to-video | profile | TODO | TODO | TODO | TODO | TODO |

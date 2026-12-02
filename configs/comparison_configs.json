@@ -1836,6 +1836,7 @@
         },
         {
             "id": "ideogram4_t2i_1024_2gpu_tp",
+            "note": "fails on dequantize_rowwise_fp8_weight - need support",
             "model": "ideogram-ai/ideogram-4-fp8",
             "task": "text-to-image",
             "label": "Ideogram-4 (FP8) T2I",
@@ -9249,6 +9250,7 @@
         },
         {
             "id": "hunyuan_image_30_t2i_1024",
+            "note": "can run; fails with error AttributeError: 'HunyuanImage3ImageProcessor' object has no attribute 'build_gen_image_info'",
             "model": "Tencent-Hunyuan/HunyuanImage-3.0",
             "task": "text-to-image",
             "label": "HunyuanImage-3.0",
@@ -9733,6 +9735,7 @@
         },
         {
             "id": "helios_distilled_t2v",
+            "note": "fails with [PID: 101563] 2026-11-26-02:22:18.045.190 AclNN_Parameter_Error(EZ1001): dim 3 of tensor 1 is [88], should be equal to tensor 0 [90]",
             "model": "BestWishYsh/Helios-Distilled",
             "task": "text-to-video",
             "label": "Helios-Distilled",
@@ -9767,6 +9770,7 @@
         },
         {
             "id": "helios_mid_t2v",
+            "note": "fails with [PID: 101563] 2026-11-26-02:22:18.045.190 AclNN_Parameter_Error(EZ1001): dim 3 of tensor 1 is [88], should be equal to tensor 0 [90]",
             "model": "BestWishYsh/Helios-Mid",
             "task": "text-to-video",
             "label": "Helios-Mid",
@@ -9854,7 +9858,7 @@
             },
             "frameworks": {
                 "sglang": {
-                    "serve_args": ""
+                    "serve_args": "--model-type diffusion --warmup-mode server --component-attention-backends transformer=video_sparse_attn_h3 --enable-torch-compile false"
                 }
             },
             "report_framework_statuses": {
@@ -9984,9 +9988,9 @@
             "height": 720,
             "seed": 42,
             "num_gpus": 4,
-            "num_inference_steps": 30,
+            "num_inference_steps": 10,
             "guidance_scale": 1.0,
-            "num_frames": 121,
+            "num_frames": 81,
             "fps": 24,
             "frameworks": {
                 "sglang": {
@@ -10078,6 +10082,7 @@
         },
         {
             "id": "turbowan21_t2v_13b",
+            "note": "TypeError: WanTransformer3DModel.forward() got an unexpected keyword argument 'guidance'",
             "model": "IPostYellow/TurboWan2.1-T2V-1.3B-Diffusers",
             "task": "text-to-video",
             "label": "TurboWan2.1-T2V-1.3B-Diffusers",
@@ -10112,6 +10117,7 @@
         },
         {
             "id": "hunyuanvideo_t2v_720p",
+            "note": "can run; fails with error AttributeError: 'HunyuanImage3ImageProcessor' object has no attribute 'build_gen_image_info'",
             "model": "hunyuanvideo-community/HunyuanVideo",
             "task": "text-to-video",
             "label": "HunyuanVideo",
@@ -10146,6 +10152,7 @@
         },
         {
             "id": "fasthunyuan_t2v",
+            "note": "internal error during generation",
             "model": "FastVideo/FastHunyuan-diffusers",
             "task": "text-to-video",
             "label": "FastHunyuan-diffusers",
@@ -10253,13 +10260,13 @@
             "task": "text-to-video",
             "label": "lingbot-video-moe-30b-a3b",
             "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
-            "width": 1280,
-            "height": 720,
+            "width": 960,
+            "height": 544,
             "seed": 42,
             "num_gpus": 4,
             "num_inference_steps": 30,
             "guidance_scale": 1.0,
-            "num_frames": 121,
+            "num_frames": 49,
             "fps": 24,
             "frameworks": {
                 "sglang": {
@@ -10300,13 +10307,13 @@
             "label": "lingbot-world-fast-diffusers",
             "reference_image": true,
             "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
-            "width": 1280,
-            "height": 720,
+            "width": 960,
+            "height": 544,
             "seed": 42,
             "num_gpus": 1,
             "num_inference_steps": 30,
             "guidance_scale": 1.0,
-            "num_frames": 121,
+            "num_frames": 49,
             "fps": 24,
             "notes": "2026-12-02: reclassified t2v -> i2v. LingBot-World is an image-conditioned world model (sglang serves this checkpoint with task type I2V); the t2v request was rejected with 'Served model with task type I2V requires an image_path input'. reference_image uses the shared test_image_url until a canonical example frame is pinned.",
             "frameworks": {
@@ -10650,59 +10657,6 @@
             "num_inference_steps": 8,
             "guidance_scale": 1.0,
             "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). 5s = 121 frames @ 24fps, the kandinsky6_vsr family template. 2026-12-02: steps 30 -> 8 -- this is a distilled checkpoint (guidance_scale 1.0, no CFG) so 30 steps was both slow (~61 s/step on cand-a3-tp4 ≈ 30 min) and off-recipe. 8 steps ≈ 8 min/request. VALIDATION PENDING -- confirm 8 against the HF model card and measure before promoting.",
-            "model_memory_gb": 62.0,
-            "model_memory_note": "29B dual-stream (19B video + 5B audio + 5B cross-attention) bf16 + encoder (published params; encoder est). Est. total ~62 GB resident weights; measured 2026-11-30: TP-2 OOMed on the 910C box -> 4 cards TP-4.",
-            "frameworks": {
-                "sglang": {
-                    "serve_args": "",
-                    "command_profiles": {
-                        "default": {
-                            "description": "Non-a3 classes: single card, model defaults (scaffold).",
-                            "serve_args": ""
-                        },
-                        "cand-a3-tp4": {
-                            "description": "Ascend (a3) capacity profile: 4-card tensor parallel — 29B dual-stream bf16 (19B video + 5B audio + 5B cross-attention, ~62 GB weights) exceeded 2x64 GB cards in the 2026-11-30 round (cand-a3-tp2 OOMed).",
-                            "num_gpus": 4,
-                            "serve_args": "--tp-size 4 --sp-degree 1",
-                            "hardware": [
-                                "a3"
-                            ],
-                            "notes": "Measured bump (2026-11-30): cand-a3-tp2 OOMed on the 910C box — weights + video activations over 2x64 GB. TP-4 puts ~15 GB/card of weights and spreads the sequence shards. Plain --num-gpus alone selects sequence parallel (Ulysses), which does NOT shard weights. VALIDATION PENDING — if TP-4 measures clean, promote per repo convention."
-                        }
-                    }
-                }
-            },
-            "report_framework_statuses": {
-                "vllm-omni": "not_run",
-                "lightx2v": "not_run",
-                "trtllm-visual": "not_run",
-                "comfyui": "not_run",
-                "fastvideo": "not_run"
-            },
-            "report_framework_reasons": {
-                "vllm-omni": "not yet validated",
-                "lightx2v": "not yet validated",
-                "trtllm-visual": "not yet validated",
-                "comfyui": "not yet validated",
-                "fastvideo": "not yet validated"
-            }
-        },
-        {
-            "id": "kandinsky6_pro_sft_t2v_5s",
-            "note": "can't download — HF Error: Access denied, this repository requires approval; HF official redirect to just kandinskylab/Kandinsky-6.0-Pro-5s-Diffusers",
-            "model": "kandinskylab/Kandinsky-6.0-Pro-sft-5s-Diffusers",
-            "task": "text-to-video",
-            "label": "Kandinsky-6.0-Pro-sft-5s-Diffusers",
-            "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
-            "width": 1280,
-            "height": 720,
-            "num_frames": 121,
-            "fps": 24,
-            "seed": 42,
-            "num_gpus": 1,
-            "num_inference_steps": 30,
-            "guidance_scale": 1.0,
-            "notes": "2026-11-26 sglang support-table scaffold (coverage: Yes (unit)). 5s = 121 frames @ 24fps, the kandinsky6_vsr family template; steps/guidance are placeholders pending the sft checkpoint's validated defaults. VALIDATION PENDING.",
             "model_memory_gb": 62.0,
             "model_memory_note": "29B dual-stream (19B video + 5B audio + 5B cross-attention) bf16 + encoder (published params; encoder est). Est. total ~62 GB resident weights; measured 2026-11-30: TP-2 OOMed on the 910C box -> 4 cards TP-4.",
             "frameworks": {

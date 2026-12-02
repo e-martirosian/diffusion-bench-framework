@@ -1,5 +1,6 @@
 {
   "id": "ideogram4_t2i_1024_2gpu_tp",
+  "note": "fails on dequantize_rowwise_fp8_weight - need support",
   "model": "ideogram-ai/ideogram-4-fp8",
   "task": "text-to-image",
   "label": "Ideogram-4 (FP8) T2I",

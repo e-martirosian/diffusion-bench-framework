@@ -1,5 +1,6 @@
 {
   "id": "hunyuan_image_30_t2i_1024",
+  "note": "can run; fails with error AttributeError: 'HunyuanImage3ImageProcessor' object has no attribute 'build_gen_image_info'",
   "model": "Tencent-Hunyuan/HunyuanImage-3.0",
   "task": "text-to-image",
   "label": "HunyuanImage-3.0",

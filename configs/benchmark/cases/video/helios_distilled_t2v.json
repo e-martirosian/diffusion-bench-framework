@@ -1,5 +1,6 @@
 {
   "id": "helios_distilled_t2v",
+  "note": "fails with [PID: 101563] 2026-11-26-02:22:18.045.190 AclNN_Parameter_Error(EZ1001): dim 3 of tensor 1 is [88], should be equal to tensor 0 [90]",
   "model": "BestWishYsh/Helios-Distilled",
   "task": "text-to-video",
   "label": "Helios-Distilled",

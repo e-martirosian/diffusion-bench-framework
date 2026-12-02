@@ -1,5 +1,6 @@
 {
   "id": "fasthunyuan_t2v",
+  "note": "internal error during generation",
   "model": "FastVideo/FastHunyuan-diffusers",
   "task": "text-to-video",
   "label": "FastHunyuan-diffusers",

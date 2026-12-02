@@ -1,5 +1,6 @@
 {
   "id": "turbowan21_t2v_13b",
+  "note": "TypeError: WanTransformer3DModel.forward() got an unexpected keyword argument 'guidance'",
   "model": "IPostYellow/TurboWan2.1-T2V-1.3B-Diffusers",
   "task": "text-to-video",
   "label": "TurboWan2.1-T2V-1.3B-Diffusers",

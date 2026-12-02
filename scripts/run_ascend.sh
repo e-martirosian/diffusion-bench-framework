@@ -126,11 +126,11 @@ ideogram4_fal_fast_t2i_1024
 ideogram4_fal_instant_t2i_1024
 ideogram4_nf4_t2i_1024
 longlive2_t2v ✅
-lingbot_video_moe_t2v
-lingbot_world_t2v
+lingbot_video_moe_t2v - OOM
+lingbot_world_t2v - OOM
 helios_base_t2v
 ltx23_t2v_720p
-fasth3_omni_t2v
+fasth3_omni_t2v - OOM
 wan21_i2v_14b_720p
 wan21_t2v_14b_720p
 wan22_i2v_a14b_720p
@@ -148,7 +148,6 @@ cosmos3_super_i2v_720p
 cosmos3_edge_t2v_720p
 kandinsky6_pro_t2v_5s
 kandinsky6_pro_distill_t2v_5s
-kandinsky6_pro_sft_t2v_5s
 sana_video_2b_t2v_480p
 sana_video_20_5b_t2v_720p
 wan21_i2v_14b_720p

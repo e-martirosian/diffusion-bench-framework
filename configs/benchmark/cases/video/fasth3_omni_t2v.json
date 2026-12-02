@@ -20,7 +20,7 @@
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "serve_args": "--model-type diffusion --warmup-mode server --component-attention-backends transformer=video_sparse_attn_h3 --enable-torch-compile false"
     },
     "vllm-omni": {
       "status": "not_run",

@@ -208,18 +208,6 @@ offloaded on datacenter hardware without one (see KNOWN_COMPETITOR_VIOLATIONS).
 | kandinsky6_pro_distill_t2v_5s | sglang | mi355x | `default` |  |  |  |  |  |
 | kandinsky6_pro_distill_t2v_5s | sglang | rtx4090 | `default` |  |  |  |  |  |
 | kandinsky6_pro_distill_t2v_5s | sglang | rtx5090 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | a3 | `cand-a3-tp4` |  |  |  | `--tp-size 4 --sp-degree 1` |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | b200 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | b300 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | gb200 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | gb300 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | h100 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | h200 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | mi300x | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | mi350x | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | mi355x | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | rtx4090 | `default` |  |  |  |  |  |
-| kandinsky6_pro_sft_t2v_5s | sglang | rtx5090 | `default` |  |  |  |  |  |
 | kandinsky6_pro_t2v_5s | sglang | a3 | `cand-a3-tp4` |  |  |  | `--tp-size 4 --sp-degree 1` |  |
 | kandinsky6_pro_t2v_5s | sglang | b200 | `default` |  |  |  |  |  |
 | kandinsky6_pro_t2v_5s | sglang | b300 | `default` |  |  |  |  |  |

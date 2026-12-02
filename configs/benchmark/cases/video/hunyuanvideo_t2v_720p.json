@@ -1,5 +1,6 @@
 {
   "id": "hunyuanvideo_t2v_720p",
+  "note": "can run; fails with error AttributeError: 'HunyuanImage3ImageProcessor' object has no attribute 'build_gen_image_info'",
   "model": "hunyuanvideo-community/HunyuanVideo",
   "task": "text-to-video",
   "label": "HunyuanVideo",
