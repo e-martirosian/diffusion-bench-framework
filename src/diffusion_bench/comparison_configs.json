@@ -9846,11 +9846,16 @@
             "width": 1280,
             "height": 720,
             "seed": 42,
-            "num_gpus": 1,
-            "num_inference_steps": 30,
+            "num_gpus": 4,
+            "num_inference_steps": 8,
             "guidance_scale": 1.0,
             "num_frames": 121,
             "fps": 24,
+            "benchmark": {
+                "warmup": {
+                    "num_inference_steps": 8
+                }
+            },
             "framework_request_extra": {
                 "sglang": {
                     "task": "t2va"
@@ -9858,7 +9863,7 @@
             },
             "frameworks": {
                 "sglang": {
-                    "serve_args": "--model-type diffusion --warmup-mode server --component-attention-backends transformer=video_sparse_attn_h3 --enable-torch-compile false"
+                    "serve_args": "--model-type diffusion --warmup-mode server --tp-size 4 --sp-degree 1 --component-attention-backends transformer=video_sparse_attn_h3 --enable-torch-compile false"
                 }
             },
             "report_framework_statuses": {

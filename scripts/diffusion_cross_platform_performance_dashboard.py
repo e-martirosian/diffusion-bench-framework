@@ -233,8 +233,8 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
 
     hw_label = _hw_label(merged)
     notes = {str(c["id"]): c.get("note") or "" for c in catalog}
-    header = "| Organization | Model | Task |"
-    sep = "|--------------|-------|------|"
+    header = "| # | Organization | Model | Task |"
+    sep = "|---|--------------|-------|------|"
     for fw in all_frameworks:
         if fw == "sglang":
             header += f" sglang {hw_label} (s) |"
@@ -266,18 +266,23 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
 
     prev_org = None
     prev_model = None
+    model_no = 0
     for _key, r in rows:
         cid = r["case_id"]
         case_fws = current_cases.get(cid, {})
         sg_lat = case_fws.get("sglang")
 
         org, model_name = _model_parts(r.get("model"))
+        is_new_model = org != prev_org or model_name != prev_model
+        if is_new_model:
+            model_no += 1
+        num_cell = str(model_no) if is_new_model else ""
         org_cell = "" if org == prev_org else org
         model_cell = "" if (org == prev_org and model_name == prev_model) else model_name
         prev_org = org
         prev_model = model_name
         supported = "✅" if sg_lat is not None else "❌"
-        row = f"| {org_cell} | {model_cell} | {_task_label(r, ref=ref_by_id.get(str(cid), False))} |"
+        row = f"| {num_cell} | {org_cell} | {model_cell} | {_task_label(r, ref=ref_by_id.get(str(cid), False))} |"
         lats = {fw: case_fws.get(fw) for fw in all_frameworks}
         valid_lats = [v for v in lats.values() if v is not None]
         min_lat = min(valid_lats) if valid_lats else None
