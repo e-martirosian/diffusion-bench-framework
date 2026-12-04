@@ -9863,7 +9863,7 @@
             },
             "frameworks": {
                 "sglang": {
-                    "serve_args": "--model-type diffusion --warmup-mode server --tp-size 4 --sp-degree 1 --component-attention-backends transformer=video_sparse_attn_h3 --enable-torch-compile false"
+                    "serve_args": "--model-type diffusion --warmup-mode server --tp-size 4 --sp-degree 1 --dit-cpu-offload false --component-residency text_encoder=layerwise-offload --component-attention-backends transformer=video_sparse_attn_h3 --enable-torch-compile false"
                 }
             },
             "report_framework_statuses": {
