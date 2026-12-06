@@ -9805,7 +9805,7 @@
         },
         {
             "id": "pika_h3_flex_t2v",
-            "model": "Pika-Labs/Pika-H3-Flex",
+            "model": "MiniMaxAI/MiniMax-H3",
             "task": "text-to-video",
             "label": "Pika-H3-Flex",
             "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
@@ -9817,9 +9817,14 @@
             "guidance_scale": 1.0,
             "num_frames": 121,
             "fps": 24,
+            "framework_request_extra": {
+                "sglang": {
+                    "task": "t2va"
+                }
+            },
             "frameworks": {
                 "sglang": {
-                    "serve_args": ""
+                    "serve_args": "--model-variant fl2va --lora-path Pika-Labs/Pika-H3-Flex/fl2va --lora-weight-name adapter.safetensors --lora-merge-mode auto"
                 }
             },
             "report_framework_statuses": {
@@ -10265,6 +10270,7 @@
             "task": "text-to-video",
             "label": "lingbot-video-moe-30b-a3b",
             "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
+            "note": "RuntimeError: Error executing request None: name 'sgl_moe_align_block_size' is not defined",
             "width": 960,
             "height": 544,
             "seed": 42,
@@ -11669,7 +11675,7 @@
         },
         {
             "id": "qwen_image_nvfp4_t2i_1024",
-            "note": "can we run it at all?",
+            "note": "fails. need support now use modelopt for npu too",
             "model": "nvidia/Qwen-Image-NVFP4",
             "task": "text-to-image",
             "label": "Qwen-Image NVFP4",

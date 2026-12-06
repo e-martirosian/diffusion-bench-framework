@@ -99,8 +99,8 @@
         "cand-a3-tp2": {
           "description": "First Ascend (a3) draft: 2 cards, tensor-parallel 2 (Ulysses disabled on NPU), resident (speed), eager.",
           "sglang_ref": "current-main",
-          "num_gpus": 2,
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant ref2va --tp-size 2 --sp-degree 1 --performance-mode speed --enable-torch-compile false",
+          "num_gpus": 4,
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant ref2va --tp-size 4 --performance-mode speed --enable-torch-compile false",
           "hardware": [
             "a3"
           ],
