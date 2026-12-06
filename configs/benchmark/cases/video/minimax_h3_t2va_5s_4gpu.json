@@ -3,7 +3,7 @@
   "model": "MiniMaxAI/MiniMax-H3",
   "task": "text-to-video",
   "label": "MiniMax-H3 T2V+A",
-  "throughput": false,
+  "throughput": true,
   "prompt": "At night, while their owner sleeps in a bedroom, three cats march in loudly playing tiny brass instruments, then abruptly file out.",
   "width": 1344,
   "height": 768,
@@ -80,7 +80,7 @@
           "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
           "sglang_ref": "current-main",
           "num_gpus": 4,
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 4 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
           "hardware": [
             "a3"
           ],
