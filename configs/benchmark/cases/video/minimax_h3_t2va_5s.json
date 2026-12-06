@@ -9,7 +9,7 @@
   "height": 768,
   "num_frames": 124,
   "seed": 1101,
-  "num_gpus": 4,
+  "num_gpus": 2,
   "fps": 24,
   "num_inference_steps": 50,
   "framework_request_extra": {
@@ -52,7 +52,7 @@
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 4 --encoder-parallel auto --performance-mode speed --enable-torch-compile false",
+      "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --enable-torch-compile false",
       "command_profiles": {
         "b300-noexp": {
           "sglang_ref": "8d0c77081 (2026-08-07 checkout, includes sgl-project/sglang#33969)",
@@ -78,8 +78,8 @@
         "cand-a3-tp2": {
           "description": "First Ascend (a3) draft: 2 cards, tensor-parallel 2, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
           "sglang_ref": "current-main",
-          "num_gpus": 4,
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
+          "num_gpus": 2,
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 2 --sp-degree 1 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
           "hardware": [
             "a3"
           ],
