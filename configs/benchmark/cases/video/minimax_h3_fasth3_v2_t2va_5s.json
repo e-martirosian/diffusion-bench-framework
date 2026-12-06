@@ -70,7 +70,7 @@
           "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4 (Ulysses disabled on NPU), VSA-H3 kept, resident (speed), eager.",
           "sglang_ref": "origin/main 6576e50cd5 (FastH3 V2 support merged as sgl-project/sglang#37662)",
           "num_gpus": 4,
-          "serve_args": "--model-type diffusion --warmup-mode server --tp-size 4 --sp-degree 1 --component-attention-backends transformer=video_sparse_attn_h3 --performance-mode speed --enable-torch-compile false --revision 71a17d72c58ce3eeec418144de2a5a2090cb4c04",
+          "serve_args": "--model-type diffusion --warmup-mode server --tp-size 4  --component-attention-backends transformer=video_sparse_attn_h3 --performance-mode speed --enable-torch-compile false --revision 71a17d72c58ce3eeec418144de2a5a2090cb4c04",
           "hardware": [
             "a3"
           ],
