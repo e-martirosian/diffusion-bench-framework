@@ -42,7 +42,16 @@
           "num_gpus": 1,
           "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --performance-mode memory --layerwise-offload-components dit,text_encoder,vae --dit-layerwise-resident-layers 14 --layerwise-resident-layers video_vae=36 --warmup-resolutions 864x480 --warmup-num-frames 124 --enable-torch-compile false",
           "extra_env": {
-            "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+            "SGLANG_CACHE_DIT_ENABLED": "true",
+            "SGLANG_CACHE_DIT_FN": "2",
+            "SGLANG_CACHE_DIT_BN": "1",
+            "SGLANG_CACHE_DIT_WARMUP": "4",
+            "SGLANG_CACHE_DIT_RDT": "0.4",
+            "SGLANG_CACHE_DIT_MC": "4",
+            "SGLANG_CACHE_DIT_TAYLORSEER": "true",
+            "SGLANG_CACHE_DIT_TS_ORDER": "2",
+            "HCCL_BUFFSIZE": "256",
+            "SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB": "64"
           },
           "notes": "The cookbook's '32 GB VRAM + 60 GB host, lossless' command, verbatim (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, section 'RTX 5090 single card, physical desktop' (sglang main 3831e7e09, checked 2026-10-10)). It reports 112.2 s per request against ComfyUI --fast-disk --cache-none at 140.9-145.9 s on an RTX 5090, Ryzen 9 9950X, 60 GB RAM, PCIe 5.0 NVMe. VALIDATION PENDING (2026-10-10 round, rdxa-5090-pa).",
           "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics."
