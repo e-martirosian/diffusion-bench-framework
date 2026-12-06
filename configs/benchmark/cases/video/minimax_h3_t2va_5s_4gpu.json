@@ -76,8 +76,8 @@
           "notes": "docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, '4xH200 resident' (checked 2026-10-08): pure Ulysses4 is the faster measured topology on H200, not just a capacity default.",
           "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics."
         },
-        "cand-a3-tp2": {
-          "description": "First Ascend (a3) draft: 2 cards, tensor-parallel 2, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
+        "cand-a3-tp4": {
+          "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
           "sglang_ref": "current-main",
           "num_gpus": 4,
           "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4--dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
