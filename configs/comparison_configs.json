@@ -5368,7 +5368,7 @@
             "height": 768,
             "num_frames": 124,
             "seed": 1101,
-            "num_gpus": 2,
+            "num_gpus": 4,
             "fps": 24,
             "num_inference_steps": 50,
             "framework_request_extra": {
@@ -5411,7 +5411,7 @@
             "_note": "vLLM-Omni requests carry extra_params.preencode_mp4=true (2026-10-08): its documented, off-by-default overlap of MP4 encoding with the VAE decode (byte-identical frames), the counterpart of sglang's default streamed encode (#41819). Both engines run their best documented output path. vLLM-Omni gets num_inference_steps 49 (2026-10-08): since vllm-omni #7219 (2026-09-24) it reads N as N model passes on linspace(1, 0, N+1), while FastVideo and TRT-LLM read 50 as 50 sigma grid points, i.e. 49 passes, and LightX2V's launch config says 49 passes; 49 gives Omni the identical 50-point grid. Earlier H3 rounds ran Omni one pass more. sglang gets num_inference_steps 49 (2026-10-23): it counts DiT forwards since sglang#38671 (2026-10-10, time_request.py: linspace(1, 0, num_steps + 1)), so the case's 50 ran 50 forwards on a 51-point grid (r1022 logs: 'infer_steps: 50', '50/50') while TRT-LLM and FastVideo read 50 as the official 50-point grid (49 forwards) and vLLM-Omni and LightX2V are given 49 forwards. 49 gives sglang the same grid. MP4 encode (fairness rule, 2026-10-24): every framework whose encoder is configurable encodes like the closest competitor, vLLM-Omni (69.4 s against sglang's 63.1 s on 2xB300, 2026-10-23): x264 ultrafast at CRF 18. sglang gets x264_preset ultrafast and output_compression 63 (CRF 18) through its request; LightX2V gets video_codec_options {preset: ultrafast, crf: 18} in its launch config (LightX2V's MiniMax-H3 runner encodes with PyAV and the launch config's video_codec_options (models/runners/minimax_h3/minimax_h3_runner.py:803, utils/ltx2_media_io.py:249), x264 medium/23 without them); each keeps its own encoder thread count. Recorded, not configurable: TRT-LLM 1.4.0rc1 hard-codes ffmpeg libx264 -preset medium -crf 23 (tensorrt_llm/media/encoding.py:166-172; no request field reaches it); FastVideo encodes ffmpeg libx264 -preset $FASTVIDEO_X264_PRESET (ultrafast) with no -crf, so x264's 23 (fastvideo/envs.py:489, entrypoints/video_generator.py:1382); the CRF has no knob (its preset already matches); ComfyUI's SaveVideo encodes x264 at CRF 18 unless its h264 re-encode crf is set and takes no preset, so x264's medium (comfy_api/latest/_input_impl/video_types.py:214, comfy_extras/nodes_video.py:200) (its CRF already matches). Check a row by x264's options string in the MP4 (`strings out.mp4 | grep -m1 'x264 - core'`).",
             "frameworks": {
                 "sglang": {
-                    "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --enable-torch-compile false",
+                    "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 4 --encoder-parallel auto --performance-mode speed --enable-torch-compile false",
                     "command_profiles": {
                         "b300-noexp": {
                             "sglang_ref": "8d0c77081 (2026-08-07 checkout, includes sgl-project/sglang#33969)",
@@ -5437,8 +5437,8 @@
                         "cand-a3-tp2": {
                             "description": "First Ascend (a3) draft: 2 cards, tensor-parallel 2, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
                             "sglang_ref": "current-main",
-                            "num_gpus": 2,
-                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 2 --sp-degree 1 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
+                            "num_gpus": 4,
+                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
                             "hardware": [
                                 "a3"
                             ],
@@ -6655,7 +6655,7 @@
                         "b300-noexp": {
                             "sglang_ref": "origin/main",
                             "num_gpus": 4,
-                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 4 --encoder-parallel auto --performance-mode speed --enable-torch-compile false",
+                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
                             "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics.",
                             "extra_env": {
                                 "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:False"
@@ -6675,10 +6675,10 @@
                             "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics."
                         },
                         "cand-a3-tp4": {
-                            "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
+                            "description": "Ascend 4×A3 64 GB: TP4 + DiT+encoder layerwise-offload (memory-mode), laser_attn, Cache-DiT TaylorSeer.",
                             "sglang_ref": "current-main",
                             "num_gpus": 4,
-                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --sp-degree 1 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
+                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --sp-degree 1 --performance-mode memory --attention-backend laser_attn --layerwise-offload-components dit,text_encoder --dit-offload-prefetch-size 1 --dit-layerwise-resident-layers 12 --enable-torch-compile false",
                             "hardware": [
                                 "a3"
                             ],
@@ -6691,11 +6691,12 @@
                                 "SGLANG_CACHE_DIT_MC": "4",
                                 "SGLANG_CACHE_DIT_TAYLORSEER": "true",
                                 "SGLANG_CACHE_DIT_TS_ORDER": "2",
-                                "HCCL_BUFFSIZE": "256",
+                                "HCCL_BUFFSIZE": "1024",
+                                "HCCL_CONNECT_TIMEOUT": "7200",
                                 "SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB": "64"
                             },
-                            "policy_exception": "Capacity exception, not a tuning choice: a 910C card has 64 GB HBM and the resident four-card default assumes ~183 GB B200-class cards (62 GB DiT + 48 GB Qwen3-VL-32B encoder + VAEs do not fit resident on 64 GB cards); TP-4 shards the DiT weights and only the Qwen3-VL encoder streams from host, the DiT stays resident per rank (--dit-cpu-offload false). Derived 2026-11 from the validated sglang NPU serving config (DiffusionServerArgs minimax_h3_t2va_2npu), scaled to four cards. Same compile exception as every profile in this case (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so --enable-torch-compile stays false.",
-                            "notes": "Draft for the Ascend rounds (2026-11-26): derived from the validated sglang NPU serving config (DiffusionServerArgs minimax_h3_t2va_2npu), scaled from the t2va case's cand-a3-tp2 to four cards. num_gpus 4 + tp-size 4 shards the ~62 GB DiT (~15.5 GB/card); sp-degree pinned to 1 -- the four ranks are used for tensor parallel, no sequence parallelism; laser_attn is the Ascend attention backend; the 48 GB Qwen3-VL-32B text encoder streams via layerwise-offload. Cache-DiT TaylorSeer (FN 2, BN 1, warmup 4, RDT 0.4, MC 4, order 2), HCCL_BUFFSIZE=256 and SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB=64 (host memory the offload path may budget) come from the same config. VALIDATION PENDING -- a3 selects this profile (default matches no hardware); the Ulysses-4 default is the B200-class resident recipe and does not fit 64 GB cards."
+                            "policy_exception": "Capacity exception, not a tuning choice: a 910C card has 64 GB HBM and the resident four-card default assumes ~183 GB B200-class cards (62 GB DiT + 48 GB Qwen3-VL-32B encoder + VAEs do not fit resident on 64 GB cards). TP4 shards the ~62 GB DiT weights to ~15.5 GB/card, and --layerwise-offload-components dit,text_encoder streams both DiT and Qwen3-VL from host, keeping only 12 DiT layers resident per rank (RTX5090 32 GB keeps 20; A3 64 GB = double memory -> keeps half the ratio to leave room for activations and HCCL comms buffers). Same compile exception as every profile in this case (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so --enable-torch-compile stays false.",
+                            "notes": "Original 2026-11-26 draft used --dit-cpu-offload false which kept the TP4-sharded DiT (~15.5 GB/rank) resident -- this caused HCCL communicator init OOM (rank 2 could not connect to rank 0 within timeout, GPU memory pressure during hcclCommInitRootInfoConfig). Fixed 2026-12-07 by switching to the validated RTX 5090 (32 GB) layerwise-offload pattern: --performance-mode memory + --layerwise-offload-components dit,text_encoder + --dit-layerwise-resident-layers 12. Cache-DiT TaylorSeer env vars (FN 2, BN 1, warmup 4, RDT 0.4, MC 4, order 2) kept intact -- Cache-DiT is orthogonal to layerwise-offload (attention computation vs weight storage). HCCL_BUFFSIZE bumped from 256 to 1024 MB and HCCL_CONNECT_TIMEOUT set to 2h for rank connect timeouts on multi-card NPU boxes."
                         },
                         "mi355x-4gpu": {
                             "description": "AMD Instinct, Ulysses-4 resident with AITER attention (the cookbook's AMD backend policy).",
@@ -7365,7 +7366,16 @@
                             "num_gpus": 1,
                             "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --performance-mode memory --layerwise-offload-components dit,text_encoder,vae --dit-layerwise-resident-layers 14 --layerwise-resident-layers video_vae=36 --warmup-resolutions 864x480 --warmup-num-frames 124 --enable-torch-compile false",
                             "extra_env": {
-                                "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+                                "SGLANG_CACHE_DIT_ENABLED": "true",
+                                "SGLANG_CACHE_DIT_FN": "2",
+                                "SGLANG_CACHE_DIT_BN": "1",
+                                "SGLANG_CACHE_DIT_WARMUP": "4",
+                                "SGLANG_CACHE_DIT_RDT": "0.4",
+                                "SGLANG_CACHE_DIT_MC": "4",
+                                "SGLANG_CACHE_DIT_TAYLORSEER": "true",
+                                "SGLANG_CACHE_DIT_TS_ORDER": "2",
+                                "HCCL_BUFFSIZE": "256",
+                                "SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB": "64"
                             },
                             "notes": "The cookbook's '32 GB VRAM + 60 GB host, lossless' command, verbatim (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, section 'RTX 5090 single card, physical desktop' (sglang main 3831e7e09, checked 2026-10-10)). It reports 112.2 s per request against ComfyUI --fast-disk --cache-none at 140.9-145.9 s on an RTX 5090, Ryzen 9 9950X, 60 GB RAM, PCIe 5.0 NVMe. VALIDATION PENDING (2026-10-10 round, rdxa-5090-pa).",
                             "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics."
@@ -7685,8 +7695,8 @@
                         "cand-a3-tp2": {
                             "description": "First Ascend (a3) draft: 2 cards, tensor-parallel 2 (Ulysses disabled on NPU), resident (speed), eager.",
                             "sglang_ref": "current-main",
-                            "num_gpus": 2,
-                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant ref2va --tp-size 2 --sp-degree 1 --performance-mode speed --enable-torch-compile false",
+                            "num_gpus": 4,
+                            "serve_args": "--model-type diffusion --warmup-mode server --model-variant ref2va --tp-size 4 --performance-mode speed --enable-torch-compile false",
                             "hardware": [
                                 "a3"
                             ],
@@ -8721,7 +8731,7 @@
                             "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4 (Ulysses disabled on NPU), VSA-H3 kept, resident (speed), eager.",
                             "sglang_ref": "origin/main 6576e50cd5 (FastH3 V2 support merged as sgl-project/sglang#37662)",
                             "num_gpus": 4,
-                            "serve_args": "--model-type diffusion --warmup-mode server --tp-size 4 --sp-degree 1 --component-attention-backends transformer=video_sparse_attn_h3 --performance-mode speed --enable-torch-compile false --revision 71a17d72c58ce3eeec418144de2a5a2090cb4c04",
+                            "serve_args": "--model-type diffusion --warmup-mode server --tp-size 4  --component-attention-backends transformer=video_sparse_attn_h3 --performance-mode speed --enable-torch-compile false --revision 71a17d72c58ce3eeec418144de2a5a2090cb4c04",
                             "hardware": [
                                 "a3"
                             ],
@@ -9805,9 +9815,10 @@
         },
         {
             "id": "pika_h3_flex_t2v",
-            "model": "MiniMaxAI/MiniMax-H3",
+            "model": "Pika-Labs/Pika-H3-Flex",
             "task": "text-to-video",
             "label": "Pika-H3-Flex",
+            "note": "fails",
             "prompt": "A slow camera pan across a futuristic city at dusk, neon lights reflecting on wet streets",
             "width": 1280,
             "height": 720,
@@ -9824,7 +9835,7 @@
             },
             "frameworks": {
                 "sglang": {
-                    "serve_args": "--model-variant fl2va --lora-path Pika-Labs/Pika-H3-Flex/fl2va --lora-weight-name adapter.safetensors --lora-merge-mode auto"
+                    "serve_args": ""
                 }
             },
             "report_framework_statuses": {

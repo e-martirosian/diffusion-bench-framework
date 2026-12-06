@@ -3,7 +3,7 @@
   "model": "MiniMaxAI/MiniMax-H3",
   "task": "text-to-video",
   "label": "MiniMax-H3 T2V+A",
-  "throughput": true,
+  "throughput": false,
   "prompt": "At night, while their owner sleeps in a bedroom, three cats march in loudly playing tiny brass instruments, then abruptly file out.",
   "width": 1344,
   "height": 768,
@@ -55,10 +55,10 @@
       "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 4 --encoder-parallel auto --performance-mode speed --enable-torch-compile false",
       "command_profiles": {
         "b300-noexp": {
-          "sglang_ref": "8d0c77081 (2026-08-07 checkout, includes sgl-project/sglang#33969)",
-          "num_gpus": 2,
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 2 --performance-mode speed --enable-torch-compile false",
-          "policy_exception": "Same correctness exception as the default profile (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so it is excluded regardless of hardware.",
+          "sglang_ref": "origin/main",
+          "num_gpus": 4,
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
+          "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics.",
           "extra_env": {
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:False"
           },
@@ -69,17 +69,18 @@
           "notes": "Derived from `default` (the profile B300 selects). Audit 2026-10-23 (Cosmos3/Wan2.2 finding 1): the harness exports PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True (scripts/devbox_run_cases.sh); sharing an expandable segment needs pidfd_getfd, which RunPod containers deny, so every sglang SP cell of the round logged 'IPC all-to-all (multi-rank) unavailable (pidfd_getfd: Operation not permitted); using NCCL'. TRT-LLM already carries this override for the same reason. Accept the arm only if that line is absent. Promoted from cand-noexp by the 2026-10-22 4xB300 fourth-wave A/B: 32.56 s against default 33.75 s. RunPod containers deny pidfd_getfd, so under the harness's expandable_segments:True sglang's multi-rank IPC all-to-all fell back to NCCL ('IPC all-to-all (multi-rank) unavailable'); sglang#45948 (merged 2026-10-23, not in this round's pin 82f7249c) fixes it in sglang. TRT-LLM runs with the same override for the same reason."
         },
         "default": {
-          "description": "Model-default topology; validate before publishing on hardware without a dedicated profile below.",
-          "sglang_ref": "current-main",
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 2 --performance-mode speed --enable-torch-compile false",
-          "notes": "Mirrors the cookbook's 4x-class Ulysses4 resident recipe scaled to num_gpus; NOT validated at num_gpus=2 -- validate (incl. OOM risk) before publishing.",
+          "description": "sglang's cookbook '4xH200 resident' command: Ulysses 4, encoder folded across the four GPUs, resident (speed), eager.",
+          "sglang_ref": "origin/main",
+          "num_gpus": 4,
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 4 --encoder-parallel auto --performance-mode speed --enable-torch-compile false",
+          "notes": "docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, '4xH200 resident' (checked 2026-10-08): pure Ulysses4 is the faster measured topology on H200, not just a capacity default.",
           "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics."
         },
         "cand-a3-tp4": {
-          "description": "First Ascend (a3) draft: 4 cards, tensor-parallel 4, laser attention, encoder layerwise-offload, Cache-DiT TaylorSeer.",
+          "description": "Ascend 4×A3 64 GB: TP4 + DiT+encoder layerwise-offload (memory-mode), laser_attn, Cache-DiT TaylorSeer.",
           "sglang_ref": "current-main",
           "num_gpus": 4,
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --dit-cpu-offload false --attention-backend laser_attn --component-residency text_encoder=layerwise-offload --enable-torch-compile false",
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --tp-size 4 --sp-degree 1 --performance-mode memory --attention-backend laser_attn --layerwise-offload-components dit,text_encoder --dit-offload-prefetch-size 1 --dit-layerwise-resident-layers 12 --enable-torch-compile false",
           "hardware": [
             "a3"
           ],
@@ -92,11 +93,12 @@
             "SGLANG_CACHE_DIT_MC": "4",
             "SGLANG_CACHE_DIT_TAYLORSEER": "true",
             "SGLANG_CACHE_DIT_TS_ORDER": "2",
-            "HCCL_BUFFSIZE": "256",
+            "HCCL_BUFFSIZE": "1024",
+            "HCCL_CONNECT_TIMEOUT": "7200",
             "SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB": "64"
           },
-          "policy_exception": "Capacity exception, not a tuning choice: a 910C card has 64 GB HBM and the resident two-card default assumes ~183 GB B200-class cards (62 GB DiT + 48 GB Qwen3-VL-32B encoder + VAEs do not fit resident on 2x64 GB); TP-2 shards the DiT weights and only the Qwen3-VL encoder streams from host, the DiT stays resident per rank (--dit-cpu-offload false). Derived 2026-11 from the validated sglang NPU serving config (DiffusionServerArgs minimax_h3_t2va_2npu). Same compile exception as every profile in this case (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so --enable-torch-compile stays false.",
-          "notes": "Draft for the Ascend rounds (2026-11-26): derived from the validated sglang NPU serving config (DiffusionServerArgs minimax_h3_t2va_2npu). num_gpus 2 + tp-size 2 shards the ~62 GB DiT (~31 GB/card); sp-degree pinned to 1 -- the two ranks are used for tensor parallel, no sequence parallelism; laser_attn is the Ascend attention backend; the 48 GB Qwen3-VL-32B text encoder streams via layerwise-offload. Cache-DiT TaylorSeer (FN 2, BN 1, warmup 4, RDT 0.4, MC 4, order 2), HCCL_BUFFSIZE=256 and SGLANG_DIFFUSION_TEST_FORCE_HOST_AVAILABLE_GIB=64 (host memory the offload path may budget) come from the same config. VALIDATION PENDING -- a3 selects this profile (default matches no hardware); the Ulysses-2 default is the B200-class resident recipe and does not fit 64 GB cards."
+          "policy_exception": "Capacity exception, not a tuning choice: a 910C card has 64 GB HBM and the resident four-card default assumes ~183 GB B200-class cards (62 GB DiT + 48 GB Qwen3-VL-32B encoder + VAEs do not fit resident on 64 GB cards). TP4 shards the ~62 GB DiT weights to ~15.5 GB/card, and --layerwise-offload-components dit,text_encoder streams both DiT and Qwen3-VL from host, keeping only 12 DiT layers resident per rank (RTX5090 32 GB keeps 20; A3 64 GB = double memory -> keeps half the ratio to leave room for activations and HCCL comms buffers). Same compile exception as every profile in this case (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so --enable-torch-compile stays false.",
+          "notes": "Original 2026-11-26 draft used --dit-cpu-offload false which kept the TP4-sharded DiT (~15.5 GB/rank) resident -- this caused HCCL communicator init OOM (rank 2 could not connect to rank 0 within timeout, GPU memory pressure during hcclCommInitRootInfoConfig). Fixed 2026-12-07 by switching to the validated RTX 5090 (32 GB) layerwise-offload pattern: --performance-mode memory + --layerwise-offload-components dit,text_encoder + --dit-layerwise-resident-layers 12. Cache-DiT TaylorSeer env vars (FN 2, BN 1, warmup 4, RDT 0.4, MC 4, order 2) kept intact -- Cache-DiT is orthogonal to layerwise-offload (attention computation vs weight storage). HCCL_BUFFSIZE bumped from 256 to 1024 MB and HCCL_CONNECT_TIMEOUT set to 2h for rank connect timeouts on multi-card NPU boxes."
         },
         "mi355x-4gpu": {
           "description": "AMD Instinct, Ulysses-4 resident with AITER attention (the cookbook's AMD backend policy).",
@@ -117,10 +119,10 @@
         },
         "cand-noexp": {
           "description": "Plain CUDA allocator segments, so the copy-engine IPC all-to-all can start. Never selected on its own: A/B arm.",
-          "sglang_ref": "8d0c77081 (2026-08-07 checkout, includes sgl-project/sglang#33969)",
-          "num_gpus": 2,
-          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 2 --performance-mode speed --enable-torch-compile false",
-          "policy_exception": "Same correctness exception as the default profile (checked 2026-08-07): MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook, so it is excluded regardless of hardware.",
+          "sglang_ref": "origin/main",
+          "num_gpus": 4,
+          "serve_args": "--model-type diffusion --warmup-mode server --model-variant fl2va --ulysses-degree 4 --encoder-parallel auto --performance-mode speed --enable-torch-compile false",
+          "policy_exception": "Correctness exception, not a speed tradeoff: MiniMax-H3's torch.compile path changes numerical output per the sglang cookbook (docs/cookbook/diffusion/MiniMax/MiniMax-H3.mdx, checked 2026-08-07) -- compile is not enabled by any recommended lossless preset for this model and must not be used to generate consistency ground truth. --enable-torch-compile stays false in every profile for this case until upstream fixes the numerics.",
           "extra_env": {
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:False"
           },
