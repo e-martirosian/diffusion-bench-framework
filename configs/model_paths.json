@@ -29,7 +29,7 @@
   "openmoss/MOSS-Image-Base": "/root/.cache/modelscope/hub/models/openmoss/MOSS-Image-Base",
   "openmoss/MOSS-Image-SFT": "/root/.cache/modelscope/hub/models/openmoss/MOSS-Image-SFT",
   "OpenVDN/vdn-minimax-h3": "/root/.cache/modelscope/hub/models/OpenVDN/vdn-minimax-h3",
-  "Pika-Labs/Pika-H3-Flex": "/root/.cache/modelscope/hub/models/Pika-Labs/Pika-H3-Flex",
+  "Pika-Labs/Pika-H3-Flex": "/root/.cache/huggingface/hub/models--Pika-Labs--Pika-H3-Flex/snapshots/ca45d99f9b1d1859ffb9dc1cd6bfaaa994257f56/",
   "Qwen/Qwen-Image": "/root/.cache/modelscope/hub/models/Qwen/Qwen-Image",
   "Qwen/Qwen-Image-2.1": "/root/.cache/modelscope/hub/models/Qwen/Qwen-Image-2.1",
   "Qwen/Qwen-Image-2512": "/root/.cache/modelscope/hub/models/Qwen/Qwen-Image-2512",

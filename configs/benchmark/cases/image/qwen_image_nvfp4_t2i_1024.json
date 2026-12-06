@@ -1,6 +1,6 @@
 {
   "id": "qwen_image_nvfp4_t2i_1024",
-  "note": "can we run it at all?",
+  "note": "fails. need support now use modelopt for npu too",
   "model": "nvidia/Qwen-Image-NVFP4",
   "task": "text-to-image",
   "label": "Qwen-Image NVFP4",
