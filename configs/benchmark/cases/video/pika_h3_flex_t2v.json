@@ -12,10 +12,15 @@
   "guidance_scale": 1.0,
   "num_frames": 121,
   "fps": 24,
+  "framework_request_extra": {
+    "sglang": {
+      "task": "t2va"
+    }
+  },
   "frameworks": {
     "sglang": {
       "status": "supported",
-      "serve_args": ""
+      "serve_args": "--model-variant fl2va"
     },
     "vllm-omni": {
       "status": "not_run",
