@@ -179,7 +179,8 @@ def _hw_label(merged: dict) -> str:
 
 
 def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
-                    add_notes: bool = False, add_performance: bool = False) -> str:
+                    add_notes: bool = False, add_performance: bool = False,
+                    add_coverage: bool = False) -> str:
     # Only render cases the current config still defines. A run's result JSONs
     # can carry cases that have since been deleted from the matrix; keep them out
     # of this dashboard (merged.json itself is left intact so publishing can
@@ -327,50 +328,49 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
     # Every model the benchmark catalog classifies for sglang, minus the models
     # this artifact actually attempted (an errored attempt counts as tested --
     # it shows as ❌ above). These never ran at all: pay attention.
-    untested_notes: list[str] = []
-    if catalog:
-        tested_models = {
-            r.get("model") for r in merged.get("results", []) if r.get("model")
-        }
-        untested: list[dict] = []
-        seen_untested: set[str] = set()
-        for c in catalog:
-            model = c.get("model")
-            if not model or model in tested_models or model in seen_untested:
-                continue
-            seen_untested.add(model)
-            untested.append(c)
-        if untested:
-            npu = _is_npu(merged)
-            lines.append("\n## SGLang-Supported Models Not Tested In This Run\n")
-            lines.append(
-                "> [!IMPORTANT]\n> These sglang-supported models have no case in "
-                "this run's results at all — not tested, not errored.\n"
-            )
-            lines.append("")
-            lines.append("| Model | Task | sglang |")
-            lines.append("|-------|------|--------|")
-            for c in untested:
-                status = str(c.get("sglang_status") or "not_run")
-                note = c.get("sglang_note")
-                if status == "supported":
-                    # "Supported" is the catalog's sglang classification, which
-                    # reflects other backends; say so where this run is NPU.
-                    cell = (
-                        "supported for other backends — not checked on NPU"
-                        if npu
-                        else "supported — not run"
-                    )
-                else:
-                    cell = _md_cell(f"{status}: {note}" if note else status)
+    if add_coverage:
+        untested_notes: list[str] = []
+        if catalog:
+            tested_models = {
+                r.get("model") for r in merged.get("results", []) if r.get("model")
+            }
+            untested: list[dict] = []
+            seen_untested: set[str] = set()
+            for c in catalog:
+                model = c.get("model")
+                if not model or model in tested_models or model in seen_untested:
+                    continue
+                seen_untested.add(model)
+                untested.append(c)
+            if untested:
+                npu = _is_npu(merged)
+                lines.append("\n## SGLang-Supported Models Not Tested In This Run\n")
                 lines.append(
-                    f"| {str(c.get('model')).split('/')[-1]} "
-                    f"| {_task_label(c, ref=bool(c.get('ref')))} | {cell} |"
+                    "> [!IMPORTANT]\n> These sglang-supported models have no case in "
+                    "this run's results at all — not tested, not errored.\n"
                 )
-                untested_notes.append(
-                    f"{c.get('model')}: sglang {status}, not tested in this run"
-                )
-            lines.append("")
+                lines.append("")
+                lines.append("| Model | Task | sglang |")
+                lines.append("|-------|------|--------|")
+                for c in untested:
+                    status = str(c.get("sglang_status") or "not_run")
+                    note = c.get("sglang_note")
+                    if status == "supported":
+                        cell = (
+                            "supported for other backends — not checked on NPU"
+                            if npu
+                            else "supported — not run"
+                        )
+                    else:
+                        cell = _md_cell(f"{status}: {note}" if note else status)
+                    lines.append(
+                        f"| {str(c.get('model')).split('/')[-1]} "
+                        f"| {_task_label(c, ref=bool(c.get('ref')))} | {cell} |"
+                    )
+                    untested_notes.append(
+                        f"{c.get('model')}: sglang {status}, not tested in this run"
+                    )
+                lines.append("")
 
     # ---- Support alerts ----
     alert_cases = [
@@ -408,13 +408,16 @@ def main() -> None:
                         help="append the per-case Note column from the benchmark catalog")
     parser.add_argument("--add-performance", action="store_true",
                         help="include framework latency (s) and vs-framework speedup columns")
+    parser.add_argument("--add-coverage", action="store_true",
+                        help="append the 'SGLang-supported models not tested' section")
     args = parser.parse_args()
 
     merged = json.loads(args.merged.read_text(encoding="utf-8"))
     config = json.loads(args.config.read_text(encoding="utf-8"))
     text = build_dashboard(merged, _case_catalog(config), history=[],
                            add_notes=args.add_notes,
-                           add_performance=args.add_performance)
+                           add_performance=args.add_performance,
+                           add_coverage=args.add_coverage)
     args.output_md.parent.mkdir(parents=True, exist_ok=True)
     args.output_md.write_text(text, encoding="utf-8")
     print(args.output_md)
