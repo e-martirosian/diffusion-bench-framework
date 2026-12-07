@@ -324,34 +324,30 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         lines.extend(dispersed_notes)
         lines.append("")
 
-    # ---- SGLang-supported models this run never tested ----
-    # Every model the benchmark catalog classifies for sglang, minus the models
-    # this artifact actually attempted (an errored attempt counts as tested --
-    # it shows as ❌ above). These never ran at all: pay attention.
-    if add_coverage:
-        untested_notes: list[str] = []
-        if catalog:
-            tested_models = {
-                r.get("model") for r in merged.get("results", []) if r.get("model")
-            }
-            untested: list[dict] = []
-            seen_untested: set[str] = set()
-            for c in catalog:
-                model = c.get("model")
-                if not model or model in tested_models or model in seen_untested:
-                    continue
-                seen_untested.add(model)
-                untested.append(c)
-            if untested:
-                npu = _is_npu(merged)
-                lines.append("\n## SGLang-Supported Models Not Tested In This Run\n")
-                lines.append(
-                    "> [!IMPORTANT]\n> These sglang-supported models have no case in "
-                    "this run's results at all — not tested, not errored.\n"
-                )
-                lines.append("")
+    # ---- Models in catalog but never tested in this run ----
+    # Every model the benchmark catalog knows about, minus the models this
+    # artifact actually attempted (an errored attempt counts as tested — it
+    # shows as ❌ above). These never ran at all.
+    untested_notes: list[str] = []
+    if catalog:
+        tested_models = {
+            r.get("model") for r in merged.get("results", []) if r.get("model")
+        }
+        untested: list[dict] = []
+        seen_untested: set[str] = set()
+        for c in catalog:
+            model = c.get("model")
+            if not model or model in tested_models or model in seen_untested:
+                continue
+            seen_untested.add(model)
+            untested.append(c)
+        if untested:
+            lines.append("\n## Models In Catalog But Not Tested In This Run\n")
+            lines.append("")
+            if add_coverage:
                 lines.append("| Model | Task | sglang |")
                 lines.append("|-------|------|--------|")
+                npu = _is_npu(merged)
                 for c in untested:
                     status = str(c.get("sglang_status") or "not_run")
                     note = c.get("sglang_note")
@@ -370,7 +366,12 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
                     untested_notes.append(
                         f"{c.get('model')}: sglang {status}, not tested in this run"
                     )
-                lines.append("")
+            else:
+                lines.append("| Model |")
+                lines.append("|-------|")
+                for c in untested:
+                    lines.append(f"| {str(c.get('model')).split('/')[-1]} |")
+            lines.append("")
 
     # ---- Support alerts ----
     alert_cases = [
