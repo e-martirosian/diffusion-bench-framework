@@ -137,23 +137,7 @@ def _case_catalog(config: dict) -> list[dict]:
     """
     catalog = []
     for case in config.get("cases", []):
-        fw = case.get("frameworks") or {}
-        sg_fw = fw.get("sglang") or {}
-        sg_explicit_status = str(sg_fw.get("status") or "")
-        if sg_explicit_status:
-            # trust the explicit status field in the case JSON
-            sg_status = sg_explicit_status
-            sg_note = sg_fw.get("note") or sg_fw.get("reason")
-        elif "sglang" in fw:
-            # no explicit status but framework present → treat as supported
-            sg_status = "supported"
-            sg_note = None
-        else:
-            sg_status = str(
-                (case.get("report_framework_statuses") or {}).get("sglang")
-                or "not_run"
-            )
-            sg_note = (case.get("report_framework_reasons") or {}).get("sglang")
+        has_sglang = "sglang" in (case.get("frameworks") or {})
         catalog.append(
             {
                 "id": case.get("id"),
@@ -166,8 +150,8 @@ def _case_catalog(config: dict) -> list[dict]:
                 "num_gpus": case.get("num_gpus"),
                 "ref": _is_reference_case(case),
                 "note": case.get("note"),
-                "sglang_status": sg_status,
-                "sglang_note": sg_note,
+                "sglang_registered": has_sglang,
+                "sglang_note": (case.get("report_framework_reasons") or {}).get("sglang"),
             }
         )
     return catalog
@@ -369,10 +353,9 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         untested: list[dict] = []
         seen_untested: set[str] = set()
         for c in catalog:
-            # Only models the catalog classifies as sglang-supported make it
-            # into this table — unsupported/not_tested backends are a separate
-            # concern and don't belong in an sglang run's matrix.
-            if str(c.get("sglang_status") or "") != "supported":
+            # Only cases that actually have an sglang framework entry registered
+            # in their JSON belong in this table — skip cases with no sglang at all.
+            if not c.get("sglang_registered"):
                 continue
             model = c.get("model")
             if not model:
@@ -398,22 +381,19 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
                     parts = full.split("/", 1)
                     org = parts[0] if len(parts) == 2 else ""
                     short = parts[-1]
-                    status = str(c.get("sglang_status") or "not_run")
                     note = c.get("sglang_note")
-                    if status == "supported":
-                        cell = (
-                            "supported for other backends — not checked on NPU"
-                            if npu
-                            else "supported — not run"
-                        )
-                    else:
-                        cell = _md_cell(f"{status}: {note}" if note else status)
+                    cell = (
+                        "registered — not run on NPU" if npu
+                        else "registered — not run"
+                    )
+                    if note:
+                        cell = _md_cell(f"registered: {note}")
                     lines.append(
                         f"| {org} | {short} "
                         f"| {_task_label(c, ref=bool(c.get('ref')))} | {cell} |"
                     )
                     untested_notes.append(
-                        f"{full}: sglang {status}, not tested in this run"
+                        f"{full}: sglang registered, not tested in this run"
                     )
             else:
                 lines.append("| Organization | Model |")
