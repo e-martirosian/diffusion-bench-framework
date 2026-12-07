@@ -362,7 +362,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
             seen.add(model)
             untested.append(c)
         if untested:
-            lines.append("\n## Other Models In Benchmark Catalog\n")
+            lines.append("\n## Models Needing Test Cases\n")
             lines.append("")
             if add_coverage:
                 lines.append("| Organization | Model | Task | sglang |")
