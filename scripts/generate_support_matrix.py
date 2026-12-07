@@ -341,6 +341,12 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         tested_full: set[str] = set()
         tested_short: set[str] = set()
         for r in merged.get("results", []):
+            # Consider only sglang results — the whole section is about which
+            # models sglang never tried in this run. Other frameworks (vllm-omni,
+            # comfyui, ...) may have covered everything, but that doesn't make
+            # sglang's coverage complete.
+            if r.get("framework") != "sglang":
+                continue
             m = r.get("model")
             if not m:
                 continue
@@ -349,8 +355,6 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         untested: list[dict] = []
         seen: set[str] = set()
         for c in catalog:
-            if not c.get("sglang_registered"):
-                continue
             model = c.get("model")
             if not model:
                 continue
@@ -362,7 +366,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
             seen.add(model)
             untested.append(c)
         if untested:
-            lines.append("\n## Models Needing Test Cases\n")
+            lines.append("\n## Other Models In Benchmark Catalog\n")
             lines.append("")
             if add_coverage:
                 lines.append("| Organization | Model | Task | sglang |")
