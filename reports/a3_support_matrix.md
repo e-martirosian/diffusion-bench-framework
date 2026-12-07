@@ -4,101 +4,107 @@
 
 ## Ascend A3 Support Matrix
 
-| # | Organization | Model | Task | Supported |
-|---|--------------|-------|------|-----------|
-| 1 | baidu | ERNIE-Image | T2I 1024 | ✅ |
-| 2 | BestWishYsh | Helios-Base | T2V 720p 5s x4 | ✅ |
-| 3 |  | Helios-Distilled | T2V 720p 5s | ❌ |
-| 4 |  | Helios-Mid | T2V 720p 5s | ❌ |
-| 5 | black-forest-labs | flux-3-image-klein | T2I 1024 | ✅ |
-| 6 |  | FLUX.1-dev | T2I 1024 | ✅ |
-| 7 |  | FLUX.2-dev | T2I 1024 x2 | ✅ |
-| 8 |  | FLUX.2-klein-4B | T2I 1024 | ✅ |
-| 9 |  | FLUX.2-klein-9B | T2I 1024 | ✅ |
-| 10 |  | FLUX.2-klein-base-9B | T2I 1024 | ✅ |
-| 11 | circlestone-labs | Anima-Base-v1.0-Diffusers | T2I 1024 | ✅ |
-| 12 | Efficient-Large-Model | SANA-Video_2.0_5B_720p | T2V 720p 5s | ❌ |
-| 13 |  | SANA-Video_2B_480p_diffusers | T2V 480p 5s | ❌ |
-| 14 |  | SANA1.5_1.6B_1024px_diffusers | T2I 1024 | ✅ |
-| 15 |  | SANA1.5_4.8B_1024px_diffusers | T2I 1024 | ✅ |
-| 16 |  | Sana_1600M_1024px_diffusers | T2I 1024 | ✅ |
-| 17 |  | Sana_1600M_512px_diffusers | T2I 512 | ✅ |
-| 18 |  | Sana_600M_1024px_diffusers | T2I 1024 | ✅ |
-| 19 |  | Sana_600M_512px_diffusers | T2I 512 | ✅ |
-| 20 | fal | ideogram-v4-fast | T2I 1024 | ✅ |
-| 21 |  | ideogram-v4-instant | T2I 1024 | ✅ |
-| 22 | FastVideo | FastHunyuan-diffusers | T2V 720p 5s | ❌ |
-| 23 |  | FastVideo-FastH3-8-Step-V2 | T2V 768p 5s x4 | ❌ |
-| 24 |  | FastVideo-FastH3-Omni-8-Step-V1 | T2V 720p 5s | ❌ |
-| 25 |  | FastWan2.2-TI2V-5B-FullAttn-Diffusers | T2V 720p 5s | ✅ |
-| 26 |  | LingBot-World-Fast-Diffusers | T2V 720p 5s | ❌ |
-| 27 | FireRedTeam | FireRed-Image-Edit-1.0 | IE 1024 | ✅ |
-| 28 |  | FireRed-Image-Edit-1.1 | IE 1024 | ✅ |
-| 29 | HiDream-ai | HiDream-O1-Image | T2I 1024 | ✅ |
-| 30 |  | HiDream-O1-Image-Dev-2604 | T2I 1024 | ❌ |
-| 31 | hunyuanvideo-community | HunyuanVideo | T2V 720p 5s | ❌ |
-| 32 | ideogram-ai | ideogram-4-fp8 | T2I 1024 x2 | ❌ |
-| 33 |  | ideogram-4-nf4 | T2I 1024 | ✅ |
-| 34 | inclusionAI | LLaDA-Image | T2I 1024 | ✅ |
-| 35 |  | Ming-Image-0.1-Design | T2I 1024 | ❌ |
-| 36 |  | Ming-Image-0.1-Design-Layer | T2I 1024 | ❌ |
-| 37 | IPostYellow | TurboWan2.1-T2V-1.3B-Diffusers | T2V 720p 5s | ❌ |
-| 38 | jd-opensource | JoyAI-Echo | T2V 480p 5s | ✅ |
-| 39 | jdopensource | JoyAI-Image-Edit-Diffusers | IE 1024 | ✅ |
-| 40 | kandinskylab | Kandinsky-6.0-Pro-5s-Diffusers | T2V 720p 5s x4 | ✅ |
-| 41 |  | Kandinsky-6.0-Pro-distill-5s-Diffusers | T2V 720p 5s x4 | ✅ |
-| 42 | krea | Krea-2-Raw | T2I 1024 | ✅ |
-| 43 |  | Krea-2-Turbo | T2I 1024 | ✅ |
-| 44 | Lightricks | LTX-2 | T2V 720p 5s | ✅ |
-| 45 |  | LTX-2.3 | T2V 720p 5s | ✅ |
-| 46 |  | LTX-2.5-Diffusers | T2V 1088p 5s x2 | ✅ |
-| 47 | meituan-longcat | LongCat-Image | T2I 1024 | ✅ |
-| 48 |  | LongCat-Image-Edit | IE 1024 | ❌ |
-| 49 |  | LongCat-Image-Edit-Turbo | IE 1024 | ❌ |
-| 50 | MiniMaxAI | MiniMax-H3 | T2V 768p 5s x2 | ❌ |
-|  |  |  | T2V 768p 5s x4 | ❌ |
-|  |  |  | T2V 480p 5s | ❌ |
-|  |  |  | Ref2V 768p 5s x2 | ❌ |
-| 51 | nv-community | Cosmos3-Edge | T2V 720p 8s x4 | ✅ |
-| 52 |  | Cosmos3-Super | T2V 720p 8s x4 | ✅ |
-| 53 |  | Cosmos3-Super-Image2Video | I2V 720p 8s x4 | ✅ |
-| 54 |  | Cosmos3-Super-Text2Image | T2I 720p x4 | ✅ |
-| 55 | nvidia | Cosmos3-Nano | T2I 720p x2 | ✅ |
-|  |  |  | T2V 720p 8s x4 | ✅ |
-|  |  |  | I2V 720p 8s x4 | ✅ |
-| 56 |  | Qwen-Image-NVFP4 | T2I 1024 | ❌ |
-| 57 | openmoss | MOSS-Image-Base | T2I 1024 | ✅ |
-| 58 |  | MOSS-Image-SFT | T2I 1024 | ✅ |
-| 59 |  | MOVA-360p | TI2V 352p 5s | ✅ |
-| 60 | OpenVDN | vdn-minimax-h3 | T2V 720p 5s | ❌ |
-| 61 | Pika-Labs | Pika-H3-Flex | T2V 720p 5s | ❌ |
-| 62 | Qwen | Qwen-Image | T2I 1024 | ✅ |
-| 63 |  | Qwen-Image-2.1 | T2I 1024 | ✅ |
-|  |  |  | T2I 1024 x2 | ✅ |
-|  |  |  | IE 1024 | ✅ |
-| 64 |  | Qwen-Image-Edit-2509 | IE 1024 | ✅ |
-| 65 |  | Qwen-Image-Edit-2511 | IE 1024 | ✅ |
-| 66 |  | Qwen-Image-Layered | IE 1024 | ✅ |
-| 67 | Rabinovich | LongLive-2.0-5B-Diffusers | T2V 720p 5s | ✅ |
-| 68 | robbyant | lingbot-video-moe-30b-a3b | T2V 720p 5s x2 | ❌ |
-| 69 | sensenova | SenseNova-U1.5-8B-MoT | T2I 1024 | ✅ |
-| 70 | stabilityai | stable-diffusion-3-medium | T2I 1024 | ❌ |
-| 71 |  | stable-diffusion-3-medium-diffusers | T2I 1024 | ✅ |
-| 72 |  | stable-diffusion-3.5-large | T2I 1024 | ✅ |
-| 73 |  | stable-diffusion-3.5-medium | T2I 1024 | ✅ |
-| 74 | Tencent-Hunyuan | HunyuanImage-3.0 | T2I 1024 | ❌ |
-| 75 |  | HunyuanImage-3.0-Instruct | T2I 1024 x4 | ✅ |
-| 76 | Tongyi-MAI | Z-Image | T2I 1024 | ✅ |
-| 77 |  | Z-Image-Turbo | T2I 1024 x2 | ✅ |
-| 78 | Wan-AI | Wan2.1-I2V-14B-480P-Diffusers | I2V 480p 5s | ✅ |
-| 79 |  | Wan2.1-I2V-14B-720P-Diffusers | I2V 720p 5s x4 | ✅ |
-| 80 |  | Wan2.1-T2V-1.3B-Diffusers | T2V 720p 5s | ✅ |
-| 81 |  | Wan2.1-T2V-14B-Diffusers | T2V 720p 5s x4 | ✅ |
-| 82 |  | Wan2.2-I2V-A14B-Diffusers | I2V 720p 3s x4 | ✅ |
-| 83 |  | Wan2.2-T2V-A14B-Diffusers | T2V 720p 5s x4 | ✅ |
-| 84 |  | Wan2.2-TI2V-5B-Diffusers | T2V 720p 5s | ✅ |
-| 85 | weizhou03 | Wan2.1-Fun-1.3B-InP-Diffusers | I2V 480p 5s | ✅ |
-| 86 | zai-org | GLM-Image | T2I 1024 | ✅ |
+| # | Organization | Model | Task | sglang Ascend A3 (s) | Supported |
+|---|--------------|-------|------|---------|-----------|
+| 1 | baidu | ERNIE-Image | T2I 1024 | **36.66** ~ | ✅ |
+| 2 | BestWishYsh | Helios-Base | T2V 720p 5s x4 | **923.04** | ✅ |
+| 3 |  | Helios-Distilled | T2V 720p 5s | N/A | ❌ |
+| 4 |  | Helios-Mid | T2V 720p 5s | N/A | ❌ |
+| 5 | black-forest-labs | flux-3-image-klein | T2I 1024 | **4.04** | ✅ |
+| 6 |  | FLUX.1-dev | T2I 1024 | **15.54** | ✅ |
+| 7 |  | FLUX.2-dev | T2I 1024 x2 | **45.54** | ✅ |
+| 8 |  | FLUX.2-klein-4B | T2I 1024 | **3.04** | ✅ |
+| 9 |  | FLUX.2-klein-9B | T2I 1024 | **14.83** | ✅ |
+| 10 |  | FLUX.2-klein-base-9B | T2I 1024 | **14.84** | ✅ |
+| 11 | circlestone-labs | Anima-Base-v1.0-Diffusers | T2I 1024 | **5.07** | ✅ |
+| 12 | Efficient-Large-Model | SANA-Video_2.0_5B_720p | T2V 720p 5s | N/A | ❌ |
+| 13 |  | SANA-Video_2B_480p_diffusers | T2V 480p 5s | N/A | ❌ |
+| 14 |  | SANA1.5_1.6B_1024px_diffusers | T2I 1024 | **2.19** | ✅ |
+| 15 |  | SANA1.5_4.8B_1024px_diffusers | T2I 1024 | **5.88** | ✅ |
+| 16 |  | Sana_1600M_1024px_diffusers | T2I 1024 | **2.17** | ✅ |
+| 17 |  | Sana_1600M_512px_diffusers | T2I 512 | **1.35** | ✅ |
+| 18 |  | Sana_600M_1024px_diffusers | T2I 1024 | **1.67** | ✅ |
+| 19 |  | Sana_600M_512px_diffusers | T2I 512 | **1.15** | ✅ |
+| 20 | fal | ideogram-v4-fast | T2I 1024 | **23.72** | ✅ |
+| 21 |  | ideogram-v4-instant | T2I 1024 | **16.44** | ✅ |
+| 22 | FastVideo | FastHunyuan-diffusers | T2V 720p 5s | N/A | ❌ |
+| 23 |  | FastVideo-FastH3-8-Step-V2 | T2V 768p 5s x4 | N/A | 🔄 |
+| 24 |  | FastVideo-FastH3-Omni-8-Step-V1 | T2V 720p 5s | N/A | 🔄 |
+| 25 |  | FastWan2.2-TI2V-5B-FullAttn-Diffusers | T2V 720p 5s | **80.92** | ✅ |
+| 26 |  | LingBot-World-Fast-Diffusers | T2V 720p 5s | N/A | ❌ |
+| 27 | FireRedTeam | FireRed-Image-Edit-1.0 | IE 1024 | **38.08** | ✅ |
+| 28 |  | FireRed-Image-Edit-1.1 | IE 1024 | **37.03** | ✅ |
+| 29 | HiDream-ai | HiDream-O1-Image | T2I 1024 | **5.37** | ✅ |
+| 30 |  | HiDream-O1-Image-Dev-2604 | T2I 1024 | N/A | ❌ |
+| 31 | hunyuanvideo-community | HunyuanVideo | T2V 720p 5s | N/A | ❌ |
+| 32 | ideogram-ai | ideogram-4-fp8 | T2I 1024 x2 | N/A | ❌ |
+| 33 |  | ideogram-4-nf4 | T2I 1024 | **619.51** | ✅ |
+| 34 | inclusionAI | LLaDA-Image | T2I 1024 | **11.93** | ✅ |
+| 35 |  | Ming-Image-0.1-Design | T2I 1024 | N/A | ❌ |
+| 36 |  | Ming-Image-0.1-Design-Layer | T2I 1024 | N/A | ❌ |
+| 37 | IPostYellow | TurboWan2.1-T2V-1.3B-Diffusers | T2V 720p 5s | N/A | ❌ |
+| 38 | jd-opensource | JoyAI-Echo | T2V 480p 5s | **19.78** | ✅ |
+| 39 | jdopensource | JoyAI-Image-Edit-Diffusers | IE 1024 | **40.98** | ✅ |
+| 40 | kandinskylab | Kandinsky-6.0-Pro-5s-Diffusers | T2V 720p 5s x4 | **960.79** | ✅ |
+| 41 |  | Kandinsky-6.0-Pro-distill-5s-Diffusers | T2V 720p 5s x4 | **419.28** | ✅ |
+| 42 | krea | Krea-2-Raw | T2I 1024 | **85.11** | ✅ |
+| 43 |  | Krea-2-Turbo | T2I 1024 | **7.13** | ✅ |
+| 44 | Lightricks | LTX-2 | T2V 720p 5s | **122.42** | ✅ |
+| 45 |  | LTX-2.3 | T2V 720p 5s | **420.11** | ✅ |
+| 46 |  | LTX-2.5-Diffusers | T2V 1088p 5s x2 | **46.39** | ✅ |
+| 47 | meituan-longcat | LongCat-Image | T2I 1024 | **15.32** | ✅ |
+| 48 |  | LongCat-Image-Edit | IE 1024 | N/A | ❌ |
+| 49 |  | LongCat-Image-Edit-Turbo | IE 1024 | N/A | ❌ |
+| 50 | MiniMaxAI | MiniMax-H3 | T2V 768p 5s x2 | N/A | 🔄 |
+|  |  |  | T2V 768p 5s x4 | N/A | 🔄 |
+|  |  |  | T2V 480p 5s | N/A | 🔄 |
+|  |  |  | Ref2V 768p 5s x2 | N/A | 🔄 |
+| 51 | nv-community | Cosmos3-Edge | T2V 720p 8s x4 | **106.96** | ✅ |
+| 52 |  | Cosmos3-Super | T2V 720p 8s x4 | **845.21** | ✅ |
+| 53 |  | Cosmos3-Super-Image2Video | I2V 720p 8s x4 | **856.60** | ✅ |
+| 54 |  | Cosmos3-Super-Text2Image | T2I 720p x4 | **11.95** | ✅ |
+| 55 | nvidia | Cosmos3-Nano | T2I 720p x2 | **4.69** | ✅ |
+|  |  |  | T2V 720p 8s x4 | **243.44** | ✅ |
+|  |  |  | I2V 720p 8s x4 | **240.63** | ✅ |
+| 56 |  | Qwen-Image-NVFP4 | T2I 1024 | N/A | ❌ |
+| 57 | openmoss | MOSS-Image-Base | T2I 1024 | **13.90** | ✅ |
+| 58 |  | MOSS-Image-SFT | T2I 1024 | **13.88** | ✅ |
+| 59 |  | MOVA-360p | TI2V 352p 5s | **292.73** | ✅ |
+| 60 | OpenVDN | vdn-minimax-h3 | T2V 720p 5s | N/A | 🔄 |
+| 61 | Pika-Labs | Pika-H3-Flex | T2V 720p 5s | N/A | ❌ |
+| 62 | Qwen | Qwen-Image | T2I 1024 | **16.24** | ✅ |
+| 63 |  | Qwen-Image-2.1 | T2I 1024 | **17.27** | ✅ |
+|  |  |  | T2I 1024 x2 | **9.92** | ✅ |
+|  |  |  | IE 1024 | **21.27** | ✅ |
+| 64 |  | Qwen-Image-Edit-2509 | IE 1024 | **36.98** | ✅ |
+| 65 |  | Qwen-Image-Edit-2511 | IE 1024 | **42.89** | ✅ |
+| 66 |  | Qwen-Image-Layered | IE 1024 | **21.32** | ✅ |
+| 67 | Rabinovich | LongLive-2.0-5B-Diffusers | T2V 720p 5s | **108.04** | ✅ |
+| 68 | robbyant | lingbot-video-moe-30b-a3b | T2V 720p 5s x2 | N/A | ❌ |
+| 69 | sensenova | SenseNova-U1.5-8B-MoT | T2I 1024 | **4.94** | ✅ |
+| 70 | stabilityai | stable-diffusion-3-medium | T2I 1024 | N/A | 🔄 |
+| 71 |  | stable-diffusion-3-medium-diffusers | T2I 1024 | **3.39** | ✅ |
+| 72 |  | stable-diffusion-3.5-large | T2I 1024 | **10.47** | ✅ |
+| 73 |  | stable-diffusion-3.5-medium | T2I 1024 | **4.34** | ✅ |
+| 74 | Tencent-Hunyuan | HunyuanImage-3.0 | T2I 1024 | N/A | ❌ |
+| 75 |  | HunyuanImage-3.0-Instruct | T2I 1024 x4 | **28.17** ~ | ✅ |
+| 76 | Tongyi-MAI | Z-Image | T2I 1024 | **11.55** | ✅ |
+| 77 |  | Z-Image-Turbo | T2I 1024 x2 | **2.29** | ✅ |
+| 78 | Wan-AI | Wan2.1-I2V-14B-480P-Diffusers | I2V 480p 5s | **706.68** | ✅ |
+| 79 |  | Wan2.1-I2V-14B-720P-Diffusers | I2V 720p 5s x4 | **871.93** | ✅ |
+| 80 |  | Wan2.1-T2V-1.3B-Diffusers | T2V 720p 5s | **595.99** | ✅ |
+| 81 |  | Wan2.1-T2V-14B-Diffusers | T2V 720p 5s x4 | **875.80** | ✅ |
+| 82 |  | Wan2.2-I2V-A14B-Diffusers | I2V 720p 3s x4 | **285.88** | ✅ |
+| 83 |  | Wan2.2-T2V-A14B-Diffusers | T2V 720p 5s x4 | **1056.63** | ✅ |
+| 84 |  | Wan2.2-TI2V-5B-Diffusers | T2V 720p 5s | **181.62** | ✅ |
+| 85 | weizhou03 | Wan2.1-Fun-1.3B-InP-Diffusers | I2V 480p 5s | **139.79** | ✅ |
+| 86 | zai-org | GLM-Image | T2I 1024 | **82.93** | ✅ |
+
+`~` = the repeats behind this median spread 25% or more:
+
+- `ernie_image_t2i_1024` / **sglang**: repeats spread 45% (43.291s, 36.658s, 29.755s, 40.444s, 34.619s) — median published; the distribution is wider than it
+- `hunyuan_image_30_instruct_t2i_1024` / **sglang**: repeats spread 82% (24.043s, 23.984s, 28.168s, 28.198s, 43.709s) — median published; the distribution is wider than it
+
 
 > [!CAUTION]
 > **Action Required — Support Alerts**
