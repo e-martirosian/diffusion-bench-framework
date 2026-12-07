@@ -12,6 +12,7 @@
   "num_gpus": 1,
   "fps": 24,
   "num_inference_steps": 20,
+  "note": "AttributeError: 'RMSNorm' object has no attribute 'eps'",
   "framework_request_extra": {
     "sglang": {
       "task": "t2va",

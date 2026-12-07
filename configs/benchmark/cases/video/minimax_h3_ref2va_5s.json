@@ -13,6 +13,7 @@
   "num_inference_steps": 50,
   "reference_short_edge": 2048,
   "reference_multiple": 32,
+  "note": "AttributeError: 'RMSNorm' object has no attribute 'eps'",
   "framework_request_extra": {
     "sglang": {
       "task": "ref2va",
