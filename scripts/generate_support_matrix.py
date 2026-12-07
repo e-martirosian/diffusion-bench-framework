@@ -349,8 +349,6 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         untested: list[dict] = []
         seen: set[str] = set()
         for c in catalog:
-            if not c.get("sglang_registered"):
-                continue
             model = c.get("model")
             if not model:
                 continue
