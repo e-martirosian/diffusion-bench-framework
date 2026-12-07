@@ -178,7 +178,8 @@ def _hw_label(merged: dict) -> str:
     return f"{platform} {profile.upper()}" if profile else platform
 
 
-def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> str:
+def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
+                    add_notes: bool = False, add_performance: bool = False) -> str:
     # Only render cases the current config still defines. A run's result JSONs
     # can carry cases that have since been deleted from the matrix; keep them out
     # of this dashboard (merged.json itself is left intact so publishing can
@@ -235,17 +236,21 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
     notes = {str(c["id"]): c.get("note") or "" for c in catalog}
     header = "| # | Organization | Model | Task |"
     sep = "|---|--------------|-------|------|"
-    for fw in all_frameworks:
-        if fw == "sglang":
-            header += f" sglang {hw_label} (s) |"
-        else:
-            header += f" {fw} (s) |"
-        sep += "---------|"
-    for ofw in other_frameworks:
-        header += f" vs {ofw} |"
-        sep += "---------|"
-    header += " Supported | Note |"
-    sep += "-----------|------|"
+    if add_performance:
+        for fw in all_frameworks:
+            if fw == "sglang":
+                header += f" sglang {hw_label} (s) |"
+            else:
+                header += f" {fw} (s) |"
+            sep += "---------|"
+        for ofw in other_frameworks:
+            header += f" vs {ofw} |"
+            sep += "---------|"
+    header += " Supported |"
+    sep += "-----------|"
+    if add_notes:
+        header += " Note |"
+        sep += "------|"
     lines.append(header)
     lines.append(sep)
 
@@ -283,24 +288,28 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
         prev_model = model_name
         supported = "✅" if sg_lat is not None else "❌"
         row = f"| {num_cell} | {org_cell} | {model_cell} | {_task_label(r, ref=ref_by_id.get(str(cid), False))} |"
-        lats = {fw: case_fws.get(fw) for fw in all_frameworks}
-        valid_lats = [v for v in lats.values() if v is not None]
-        min_lat = min(valid_lats) if valid_lats else None
-        for fw in all_frameworks:
-            lat = lats[fw]
-            mark = " ~" if (cid, fw) in dispersed else ""
-            if lat is not None and min_lat is not None and lat == min_lat:
-                row += f" **{_fmt_latency(lat)}**{mark} |"
-            else:
-                row += f" {_fmt_latency(lat)}{mark} |"
-        for ofw in other_frameworks:
-            row += f" {_fmt_speedup(sg_lat, case_fws.get(ofw))} |"
+        if add_performance:
+            lats = {fw: case_fws.get(fw) for fw in all_frameworks}
+            valid_lats = [v for v in lats.values() if v is not None]
+            min_lat = min(valid_lats) if valid_lats else None
+            for fw in all_frameworks:
+                lat = lats[fw]
+                mark = " ~" if (cid, fw) in dispersed else ""
+                if lat is not None and min_lat is not None and lat == min_lat:
+                    row += f" **{_fmt_latency(lat)}**{mark} |"
+                else:
+                    row += f" {_fmt_latency(lat)}{mark} |"
+            for ofw in other_frameworks:
+                row += f" {_fmt_speedup(sg_lat, case_fws.get(ofw))} |"
         note = notes.get(cid, "")
         note_cell = _md_cell(note) if note else ""
-        row += f" {supported} | {note_cell} |"
+        row += f" {supported} |"
+        if add_notes:
+            row += f" {note_cell} |"
         lines.append(row)
-        for fw in all_frameworks:
-            samples = dispersed.get((cid, fw))
+        if add_performance:
+            for fw in all_frameworks:
+                samples = dispersed.get((cid, fw))
             if samples:
                 dispersed_notes.append(
                     f"- `{cid}` / **{fw}**: repeats spread "
@@ -395,11 +404,17 @@ def main() -> None:
     parser.add_argument("--merged", required=True, type=Path, help="merged.json from build_report_artifacts")
     parser.add_argument("--config", default=Path("configs/comparison_configs.json"), type=Path)
     parser.add_argument("--output-md", required=True, type=Path)
+    parser.add_argument("--add-notes", action="store_true",
+                        help="append the per-case Note column from the benchmark catalog")
+    parser.add_argument("--add-performance", action="store_true",
+                        help="include framework latency (s) and vs-framework speedup columns")
     args = parser.parse_args()
 
     merged = json.loads(args.merged.read_text(encoding="utf-8"))
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    text = build_dashboard(merged, _case_catalog(config), history=[])
+    text = build_dashboard(merged, _case_catalog(config), history=[],
+                           add_notes=args.add_notes,
+                           add_performance=args.add_performance)
     args.output_md.parent.mkdir(parents=True, exist_ok=True)
     args.output_md.write_text(text, encoding="utf-8")
     print(args.output_md)
