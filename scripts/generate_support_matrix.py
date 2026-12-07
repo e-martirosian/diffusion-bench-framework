@@ -137,6 +137,23 @@ def _case_catalog(config: dict) -> list[dict]:
     """
     catalog = []
     for case in config.get("cases", []):
+        fw = case.get("frameworks") or {}
+        sg_fw = fw.get("sglang") or {}
+        sg_explicit_status = str(sg_fw.get("status") or "")
+        if sg_explicit_status:
+            # trust the explicit status field in the case JSON
+            sg_status = sg_explicit_status
+            sg_note = sg_fw.get("note") or sg_fw.get("reason")
+        elif "sglang" in fw:
+            # no explicit status but framework present → treat as supported
+            sg_status = "supported"
+            sg_note = None
+        else:
+            sg_status = str(
+                (case.get("report_framework_statuses") or {}).get("sglang")
+                or "not_run"
+            )
+            sg_note = (case.get("report_framework_reasons") or {}).get("sglang")
         catalog.append(
             {
                 "id": case.get("id"),
@@ -149,15 +166,8 @@ def _case_catalog(config: dict) -> list[dict]:
                 "num_gpus": case.get("num_gpus"),
                 "ref": _is_reference_case(case),
                 "note": case.get("note"),
-                "sglang_status": (
-                    "supported"
-                    if "sglang" in (case.get("frameworks") or {})
-                    else str(
-                        (case.get("report_framework_statuses") or {}).get("sglang")
-                        or "not_run"
-                    )
-                ),
-                "sglang_note": (case.get("report_framework_reasons") or {}).get("sglang"),
+                "sglang_status": sg_status,
+                "sglang_note": sg_note,
             }
         )
     return catalog
@@ -359,6 +369,11 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         untested: list[dict] = []
         seen_untested: set[str] = set()
         for c in catalog:
+            # Only models the catalog classifies as sglang-supported make it
+            # into this table — unsupported/not_tested backends are a separate
+            # concern and don't belong in an sglang run's matrix.
+            if str(c.get("sglang_status") or "") != "supported":
+                continue
             model = c.get("model")
             if not model:
                 continue
