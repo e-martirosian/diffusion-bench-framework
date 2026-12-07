@@ -137,7 +137,6 @@ def _case_catalog(config: dict) -> list[dict]:
     """
     catalog = []
     for case in config.get("cases", []):
-        has_sglang = "sglang" in (case.get("frameworks") or {})
         catalog.append(
             {
                 "id": case.get("id"),
@@ -150,7 +149,14 @@ def _case_catalog(config: dict) -> list[dict]:
                 "num_gpus": case.get("num_gpus"),
                 "ref": _is_reference_case(case),
                 "note": case.get("note"),
-                "sglang_registered": has_sglang,
+                "sglang_status": (
+                    "supported"
+                    if "sglang" in (case.get("frameworks") or {})
+                    else str(
+                        (case.get("report_framework_statuses") or {}).get("sglang")
+                        or "not_run"
+                    )
+                ),
                 "sglang_note": (case.get("report_framework_reasons") or {}).get("sglang"),
             }
         )
@@ -318,7 +324,79 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         lines.extend(dispersed_notes)
         lines.append("")
 
-    # ---- Support alerts (right after the tested-model table) ----
+    # ---- Models in catalog but never tested in this run ----
+    # Every model the benchmark catalog knows about, minus the models this
+    # artifact actually attempted (an errored attempt counts as tested — it
+    # shows as ❌ above). These never ran at all.
+    untested_notes: list[str] = []
+    if catalog:
+        # Build two lookup sets: full "org/model" AND just the short model name
+        # after "/". Catalog HF IDs drift (e.g. "nvidia/" vs "nv-community/")
+        # so comparing the last segment catches same-model splits across orgs.
+        tested_full: set[str] = set()
+        tested_short: set[str] = set()
+        for r in merged.get("results", []):
+            m = r.get("model")
+            if not m:
+                continue
+            tested_full.add(m)
+            tested_short.add(m.split("/")[-1])
+        untested: list[dict] = []
+        seen_untested: set[str] = set()
+        for c in catalog:
+            model = c.get("model")
+            if not model:
+                continue
+            short = model.split("/")[-1]
+            if (
+                model in tested_full
+                or short in tested_short
+                or model in seen_untested
+            ):
+                continue
+            seen_untested.add(model)
+            untested.append(c)
+        if untested:
+            lines.append("\n## Models In Catalog But Not Tested In This Run\n")
+            lines.append("")
+            if add_coverage:
+                lines.append("| Organization | Model | Task | sglang |")
+                lines.append("|--------------|-------|------|--------|")
+                npu = _is_npu(merged)
+                for c in untested:
+                    full = str(c.get("model") or "")
+                    parts = full.split("/", 1)
+                    org = parts[0] if len(parts) == 2 else ""
+                    short = parts[-1]
+                    status = str(c.get("sglang_status") or "not_run")
+                    note = c.get("sglang_note")
+                    if status == "supported":
+                        cell = (
+                            "supported for other backends — not checked on NPU"
+                            if npu
+                            else "supported — not run"
+                        )
+                    else:
+                        cell = _md_cell(f"{status}: {note}" if note else status)
+                    lines.append(
+                        f"| {org} | {short} "
+                        f"| {_task_label(c, ref=bool(c.get('ref')))} | {cell} |"
+                    )
+                    untested_notes.append(
+                        f"{full}: sglang {status}, not tested in this run"
+                    )
+            else:
+                lines.append("| Organization | Model |")
+                lines.append("|--------------|-------|")
+                for c in untested:
+                    full = str(c.get("model") or "")
+                    parts = full.split("/", 1)
+                    org = parts[0] if len(parts) == 2 else ""
+                    short = parts[-1]
+                    lines.append(f"| {org} | {short} |")
+            lines.append("")
+
+    # ---- Support alerts ----
     alert_cases = [
         (cid, emoji, reason)
         for cid, (emoji, reason) in risk_map.items()
@@ -332,62 +410,6 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         for _cid, _emoji, reason in alert_cases:
             lines.append(f"> - {reason}")
         lines.append("")
-
-    # ---- Models registered in catalog but never tested in this run ----
-    # Base table = Org + Model (always shown).
-    # --add-coverage → adds Task + sglang columns.
-    untested_notes: list[str] = []
-    if catalog:
-        tested_full: set[str] = set()
-        tested_short: set[str] = set()
-        for r in merged.get("results", []):
-            # Consider only sglang results — the whole section is about which
-            # models sglang never tried in this run. Other frameworks (vllm-omni,
-            # comfyui, ...) may have covered everything, but that doesn't make
-            # sglang's coverage complete.
-            if r.get("framework") != "sglang":
-                continue
-            m = r.get("model")
-            if not m:
-                continue
-            tested_full.add(m)
-            tested_short.add(m.split("/")[-1])
-        untested: list[dict] = []
-        seen: set[str] = set()
-        for c in catalog:
-            model = c.get("model")
-            if not model:
-                continue
-            short = model.split("/")[-1]
-            if model in tested_full or short in tested_short:
-                continue
-            if model in seen:
-                continue
-            seen.add(model)
-            untested.append(c)
-        if untested:
-            lines.append("\n## Other Models In Benchmark Catalog\n")
-            lines.append("")
-            if add_coverage:
-                lines.append("| Organization | Model | Task | sglang |")
-                lines.append("|--------------|-------|------|--------|")
-                npu = _is_npu(merged)
-                cell = "registered — not run on NPU" if npu else "registered — not run"
-                for c in untested:
-                    full = str(c.get("model") or "")
-                    org = full.split("/")[0] if "/" in full else ""
-                    short = full.split("/")[-1]
-                    lines.append(
-                        f"| {org} | {short} | {_task_label(c, ref=bool(c.get('ref')))} | {cell} |"
-                    )
-            else:
-                lines.append("| Organization | Model |")
-                lines.append("|--------------|-------|")
-                for c in untested:
-                    full = str(c.get("model") or "")
-                    org = full.split("/")[0] if "/" in full else ""
-                    short = full.split("/")[-1]
-                    lines.append(f"| {org} | {short} |")
 
     lines.append("\n---")
     lines.append(
