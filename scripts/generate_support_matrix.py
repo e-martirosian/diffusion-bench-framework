@@ -173,7 +173,6 @@ def _hw_label(merged: dict) -> str:
 
 
 def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
-                    model_paths: dict | None = None,
                     add_notes: bool = False, add_performance: bool = False,
                     add_coverage: bool = False) -> str:
     # Only render cases the current config still defines. A run's result JSONs
@@ -334,15 +333,11 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
             lines.append(f"> - {reason}")
         lines.append("")
 
-    # ---- Models we have locally but never tested in this run ----
-    # model_paths.json keys = all diffusion models downloaded to the box.
-    # Compare against merged.json — what's missing → list here.
-    # This answers: "we have these models sitting on disk, but this run never
-    # touched them". Skips non-diffusion entries (prefixed with "_" like
-    # "_comment") and known non-diffusion models (robot policies, 3D).
+    # ---- Models registered in catalog but never tested in this run ----
+    # Base table = Org + Model (always shown).
+    # --add-coverage → adds Task + sglang columns.
     untested_notes: list[str] = []
-    mp = model_paths or {}
-    if mp:
+    if catalog:
         tested_full: set[str] = set()
         tested_short: set[str] = set()
         for r in merged.get("results", []):
@@ -351,38 +346,43 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
                 continue
             tested_full.add(m)
             tested_short.add(m.split("/")[-1])
-        # Known non-diffusion models to exclude (comment at top of model_paths.json)
-        _SKIP_PREFIXES = ("_",)
-        _SKIP_SUBSTRINGS = ("pi05_", "pi05_libero", "flux-3-action-droid", "Hunyuan3D-2")
-        untested_rows: list[tuple[str, str]] = []  # (org, model_short)
+        untested: list[dict] = []
         seen: set[str] = set()
-        for full_path in sorted(mp.keys()):
-            if any(full_path.startswith(p) for p in _SKIP_PREFIXES):
+        for c in catalog:
+            if not c.get("sglang_registered"):
                 continue
-            if any(s in full_path for s in _SKIP_SUBSTRINGS):
+            model = c.get("model")
+            if not model:
                 continue
-            short = full_path.split("/")[-1]
-            org = full_path.split("/")[0] if "/" in full_path else ""
-            if full_path in tested_full or short in tested_short:
+            short = model.split("/")[-1]
+            if model in tested_full or short in tested_short:
                 continue
-            if full_path in seen:
+            if model in seen:
                 continue
-            seen.add(full_path)
-            untested_rows.append((org, short))
-        if untested_rows:
-            lines.append("\n## Models Available But Not Tested\n")
+            seen.add(model)
+            untested.append(c)
+        if untested:
+            lines.append("\n## Other Models In Benchmark Catalog\n")
             lines.append("")
             if add_coverage:
-                lines.append("| Organization | Model | sglang |")
-                lines.append("|--------------|-------|--------|")
+                lines.append("| Organization | Model | Task | sglang |")
+                lines.append("|--------------|-------|------|--------|")
                 npu = _is_npu(merged)
                 cell = "registered — not run on NPU" if npu else "registered — not run"
-                for org, short in untested_rows:
-                    lines.append(f"| {org} | {short} | {cell} |")
+                for c in untested:
+                    full = str(c.get("model") or "")
+                    org = full.split("/")[0] if "/" in full else ""
+                    short = full.split("/")[-1]
+                    lines.append(
+                        f"| {org} | {short} | {_task_label(c, ref=bool(c.get('ref')))} | {cell} |"
+                    )
             else:
                 lines.append("| Organization | Model |")
                 lines.append("|--------------|-------|")
-                for org, short in untested_rows:
+                for c in untested:
+                    full = str(c.get("model") or "")
+                    org = full.split("/")[0] if "/" in full else ""
+                    short = full.split("/")[-1]
                     lines.append(f"| {org} | {short} |")
 
     lines.append("\n---")
@@ -401,8 +401,6 @@ def main() -> None:
     )
     parser.add_argument("--merged", required=True, type=Path, help="merged.json from build_report_artifacts")
     parser.add_argument("--config", default=Path("configs/comparison_configs.json"), type=Path)
-    parser.add_argument("--model-paths", default=Path("configs/model_paths.json"), type=Path,
-                        help="keys = models we have locally; untested section compares against this")
     parser.add_argument("--output-md", required=True, type=Path)
     parser.add_argument("--add-notes", action="store_true",
                         help="append the per-case Note column from the benchmark catalog")
@@ -414,8 +412,7 @@ def main() -> None:
 
     merged = json.loads(args.merged.read_text(encoding="utf-8"))
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    model_paths = json.loads(args.model_paths.read_text(encoding="utf-8")) if args.model_paths.exists() else {}
-    text = build_dashboard(merged, _case_catalog(config), model_paths=model_paths, history=[],
+    text = build_dashboard(merged, _case_catalog(config), history=[],
                            add_notes=args.add_notes,
                            add_performance=args.add_performance,
                            add_coverage=args.add_coverage)
