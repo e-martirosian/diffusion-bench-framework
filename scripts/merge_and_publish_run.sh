@@ -3,6 +3,11 @@
 #
 #   scripts/merge_and_publish_run.sh <results-glob> <run-id> <label> <gpu> <reproduce> [--live] [--keep-latest] [--round ID --round-label TEXT] [--note K=V ...] [--ignore-commit]
 #
+# Support-matrix extras (all default OFF):
+#   --sm-add-performance   include latency / speedup columns
+#   --sm-add-notes         include per-row note column
+#   --sm-add-coverage      include Task + sglang columns in the "not tested" section
+#
 #   scripts/merge_and_publish_run.sh \
 #       'tmp/pull/run_b200final0913_*.json' b200x4-final-20260913 \
 #       '4xB200 cross-framework (latest-vs-latest)' '4x NVIDIA B200 183GB' \
@@ -34,6 +39,7 @@ shift 5
 
 LIVE=0
 IGNORE_COMMIT=0
+SM_ARGS=()
 # Expanded below as ${PUBLISH_ARGS[@]+"${PUBLISH_ARGS[@]}"}: under `set -u` an empty array is an
 # unbound variable in bash < 4.4, and macOS still ships 3.2.
 PUBLISH_ARGS=()
@@ -41,6 +47,9 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --live) LIVE=1; shift ;;
     --ignore-commit) IGNORE_COMMIT=1; shift ;;
+    --sm-add-performance) SM_ARGS+=(--add-performance); shift ;;
+    --sm-add-notes) SM_ARGS+=(--add-notes); shift ;;
+    --sm-add-coverage) SM_ARGS+=(--add-coverage); shift ;;
     --keep-latest) PUBLISH_ARGS+=(--keep-latest); shift ;;
     --round|--round-label) PUBLISH_ARGS+=("$1" "$2"); shift 2 ;;
     --note) PUBLISH_ARGS+=(--note "$2"); shift 2 ;;
@@ -66,14 +75,16 @@ DIFFUSION_BENCH_STRICT_COMMANDS=1 PYTHONPATH=src "${PY_BIN}" \
   $([ "${IGNORE_COMMIT}" = 1 ] && echo --ignore-commit) \
   --run-id "${RUN_ID}" || exit 1
 
-echo "=== diffusion cross-platform dashboard ==="
+echo "=== support matrix ==="
 # Our dashboard view (merged same-model rows, abbreviated tasks, Risk,
 # per-case Supported, and the sglang-supported models this run never tested)
 # alongside generate_dashboard's own dashboard.md.
+# Opt-in extras: --sm-add-performance --sm-add-notes --sm-add-coverage
 PYTHONPATH=src "${PY_BIN}" \
   scripts/generate_support_matrix.py \
   --merged "${OUT}/merged.json" \
   --config configs/comparison_configs.json \
+  ${SM_ARGS[@]+"${SM_ARGS[@]}"} \
   --output-md "${OUT}/generate_support_matrix.md" || exit 1
 
 echo "=== gates ==="
