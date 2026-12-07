@@ -324,6 +324,21 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
         lines.extend(dispersed_notes)
         lines.append("")
 
+    # ---- Support alerts (right after the tested-model table) ----
+    alert_cases = [
+        (cid, emoji, reason)
+        for cid, (emoji, reason) in risk_map.items()
+        if emoji in ("⚠️", "🔴", "❌")
+    ]
+    if alert_cases:
+        lines.append("\n> [!CAUTION]")
+        lines.append("> **Action Required — Support Alerts**")
+        lines.append(">")
+        lines.append("> The following cases need attention:")
+        for _cid, _emoji, reason in alert_cases:
+            lines.append(f"> - {reason}")
+        lines.append("")
+
     # ---- Models in catalog but never tested in this run ----
     # Every model the benchmark catalog knows about, minus the models this
     # artifact actually attempted (an errored attempt counts as tested — it
@@ -357,7 +372,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
             seen_untested.add(model)
             untested.append(c)
         if untested:
-            lines.append("\n## Models In Catalog But Not Tested In This Run\n")
+            lines.append("\n## Other Models In Benchmark Catalog\n")
             lines.append("")
             if add_coverage:
                 lines.append("| Organization | Model | Task | sglang |")
@@ -395,21 +410,6 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict],
                     short = parts[-1]
                     lines.append(f"| {org} | {short} |")
             lines.append("")
-
-    # ---- Support alerts ----
-    alert_cases = [
-        (cid, emoji, reason)
-        for cid, (emoji, reason) in risk_map.items()
-        if emoji in ("⚠️", "🔴", "❌")
-    ]
-    if alert_cases:
-        lines.append("\n> [!CAUTION]")
-        lines.append("> **Action Required — Support Alerts**")
-        lines.append(">")
-        lines.append("> The following cases need attention:")
-        for _cid, _emoji, reason in alert_cases:
-            lines.append(f"> - {reason}")
-        lines.append("")
 
     lines.append("\n---")
     lines.append(
