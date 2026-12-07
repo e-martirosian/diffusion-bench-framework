@@ -196,7 +196,8 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
         ],
     }
 
-    lines = ["# Diffusion Cross-Platform Performance Dashboard", ""]
+    hw_label = _hw_label(merged)
+    lines = [f"# Diffusion {hw_label} Support Matrix", ""]
     ts = str(merged.get("timestamp", ""))[:10]
     sha = merged.get("commit_sha", "unknown")
     if sha:
@@ -222,8 +223,8 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
         all_frameworks.insert(0, "sglang")
     other_frameworks = [fw for fw in all_frameworks if fw != "sglang"]
 
-    # ---- Cross-platform comparison ----
-    lines.append("## Cross-Platform Performance Comparison\n")
+    # ---- Per-platform support matrix ----
+    lines.append(f"## {hw_label} Support Matrix\n")
 
     risk_map: dict[str, tuple[str, str]] = {}
     for r in merged.get("results", []):
@@ -231,7 +232,6 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
         if cid not in risk_map:
             risk_map[cid] = _assess_risk(cid, current_cases, history, other_frameworks)
 
-    hw_label = _hw_label(merged)
     notes = {str(c["id"]): c.get("note") or "" for c in catalog}
     header = "| # | Organization | Model | Task |"
     sep = "|---|--------------|-------|------|"
@@ -363,7 +363,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
                 )
             lines.append("")
 
-    # ---- Risk Notification ----
+    # ---- Support alerts ----
     alert_cases = [
         (cid, emoji, reason)
         for cid, (emoji, reason) in risk_map.items()
@@ -371,7 +371,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
     ]
     if alert_cases:
         lines.append("\n> [!CAUTION]")
-        lines.append("> **Action Required — Performance Alert**")
+        lines.append("> **Action Required — Support Alerts**")
         lines.append(">")
         lines.append("> The following cases need attention:")
         for _cid, _emoji, reason in alert_cases:
@@ -387,7 +387,7 @@ def build_dashboard(merged: dict, catalog: list[dict], history: list[dict]) -> s
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Diffusion cross-platform performance dashboard: merged "
+        description="Diffusion cross-platform support matrix: merged "
         "same-model rows, abbreviated tasks, the sglang column labeled with "
         "the run's platform/hardware, per-case Supported, and the "
         "sglang-supported models this run never tested."
